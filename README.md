@@ -15,7 +15,7 @@ Pour créer l'exécutable Windows, lancer `build_exe.bat`. Le fichier `ActuarAI.
 
 Les versions Mac (puces M1 et suivantes) et Linux sont construites par GitHub et se téléchargent dans la partie Releases du dépôt.
 
-- Mac : décompresser le zip, puis taper `xattr -cr ActuarAI.app` dans le Terminal avant d'ouvrir l'application, car elle n'est pas signée.
+- Mac : ouvrir le `.dmg` et glisser ActuarAI dans Applications. À la première ouverture, macOS bloque l'application car elle n'est pas enregistrée chez Apple. Les étapes pour l'autoriser sont affichées dans la fenêtre du `.dmg`.
 - Linux : `tar xzf ActuarAI_Linux.tar.gz`, puis `./ActuarAI`.
 
 ## Fichiers

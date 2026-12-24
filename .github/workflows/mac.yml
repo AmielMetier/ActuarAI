@@ -4,7 +4,7 @@ name: Version Mac
 on:
   push:
     branches: [version-finale]
-    paths: ["*.py", "*.spec", "data/**", "requirements.txt", ".github/workflows/mac.yml"]
+    paths: ["*.py", "*.spec", "data/**", "mac/**", "requirements.txt", ".github/workflows/mac.yml"]
 
 permissions:
   contents: write
@@ -18,23 +18,27 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - run: pip install -r requirements.txt pyinstaller==6.22.3
+      - run: pip install -r requirements.txt pyinstaller==6.22.3 dmgbuild
       - name: Tests
         run: python -m pytest -q
       - name: Construction
         run: |
-          pyinstaller --clean --noconfirm ActuarAI_mac.spec
-          file dist/ActuarAI.app/Contents/MacOS/ActuarAI
-          ditto -c -k --keepParent dist/ActuarAI.app ActuarAI_Mac_M1.zip
+          pyinstaller --clean --noconfirm mac/ActuarAI_mac.spec
+          codesign --verify --deep --strict dist/ActuarAI.app
+          dmgbuild -s mac/reglages_dmg.py ActuarAI ActuarAI_Mac_M1.dmg
       - name: Essai de l'application
         run: |
-          open dist/ActuarAI.app
+          open ActuarAI_Mac_M1.dmg
+          sleep 15
+          screencapture -x dmg.png || true
+          cp -R /Volumes/ActuarAI/ActuarAI.app /Applications/
+          hdiutil detach /Volumes/ActuarAI
+          open /Applications/ActuarAI.app
           sleep 60
           pgrep -x ActuarAI
-          screencapture -x accueil.png || true
           pkill -x ActuarAI
           sleep 3
-          open dist/ActuarAI.app
+          open /Applications/ActuarAI.app
           sleep 40
           pgrep -x ActuarAI
           screencapture -x fenetre.png || true
@@ -42,10 +46,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view mac-m1 || gh release create mac-m1 --prerelease --target version-finale \
-            --title "ActuarAI pour Mac (M1 et suivants)" \
-            --notes "Décompresser le zip, taper xattr -cr suivi du chemin de ActuarAI.app dans le Terminal, puis ouvrir l'application."
-          gh release upload mac-m1 ActuarAI_Mac_M1.zip --clobber
-          for f in accueil.png fenetre.png; do
-            if [ -f "$f" ]; then gh release upload mac-m1 "$f" --clobber; fi
-          done
+          gh release view mac-m1 || gh release create mac-m1 --prerelease --target version-finale --title "ActuarAI pour Mac (M1 et suivants)" --notes ""
+          gh release edit mac-m1 --notes-file mac/notes.md
+          gh release upload mac-m1 ActuarAI_Mac_M1.dmg dmg.png fenetre.png --clobber
+          # ancienne version en zip
+          gh release delete-asset mac-m1 ActuarAI_Mac_M1.zip --yes || true
+          gh release delete-asset mac-m1 accueil.png --yes || true

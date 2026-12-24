@@ -121,6 +121,10 @@ SECTIONS = [
         ("d", "Paramètres", "Les modèles sont entraînés sur les valeurs proposées dans les listes. Une saisie "
                             "hors de ces listes reste possible, mais les modèles peuvent se tromper davantage. Le "
                             "calcul actuariel reste exact."),
+        ("d", "Autres systèmes", "Les estimations des modèles, surtout HistGB et Random Forest, peuvent changer un peu "
+                                 "entre Windows, Mac et Linux. Chaque système arrondit différemment les dernières "
+                                 "décimales, et cela suffit parfois à changer un seuil dans un arbre de décision. Le calcul "
+                                 "actuariel donne le même montant partout."),
         ("d", "Petits jeux", "Avec quelques contrats seulement, les prédictions sont peu fiables."),
         ("d", "Usage", "Projet étudiant. Le montant de référence est toujours celui du calcul actuariel."),
     ]),
