@@ -83,12 +83,26 @@ SECTIONS = [
         ("d", "Random Forest", "Moyenne de 150 arbres de décision."),
         ("d", "HistGB", "Suite d'arbres où chacun corrige l'erreur des précédents."),
         ("d", "MLP", "Réseau de neurones avec deux couches cachées de 64 et 32 neurones."),
+    ]),
+    ("Normal ou Actuariel", [
+        ("p", "Ce bouton change seulement la façon d'entraîner les modèles. Les contrats, les cinq modèles et le "
+              "calcul actuariel de référence restent les mêmes. Le mode Actuariel reste donc une estimation par "
+              "les modèles, à ne pas confondre avec le calcul actuariel."),
         ("h", "Mode Normal (brut)"),
-        ("p", "Le modèle reçoit les paramètres du contrat et doit prédire directement un montant en euros."),
+        ("p", "Le modèle reçoit les paramètres du contrat et doit prédire directement un montant en euros. Il doit "
+              "tout retrouver seul à partir des exemples : l'effet du taux, des durées, de la rente et de la mortalité."),
         ("h", "Mode Actuariel"),
-        ("p", "La prime est divisée par sa valeur calculée sans mortalité, qui dépend seulement du taux et des "
-              "durées. Le modèle apprend le logarithme de ce rapport, c'est-à-dire l'effet de la mortalité. Les "
-              "primes prédites sont donc toujours positives."),
+        ("p", "On calcule d'abord le prix du contrat sans mortalité, comme si l'assuré était sûr d'être en vie à "
+              "chaque versement. Ce prix dépend seulement de la rente, du taux et des durées. Le modèle "
+              "apprend ensuite la correction à appliquer à cause de la mortalité, et on multiplie les deux."),
+        ("h", "Exemple"),
+        ("p", "Prime unique du contrat affiché à l'ouverture, avec HistGB et 200 contrats (graine 42) :"),
+        ("d", "Calcul exact", "14 447 €"),
+        ("d", "Mode Normal", "Le modèle prédit directement environ 11 798 €, soit 18 % de moins que le calcul exact."),
+        ("d", "Mode Actuariel", "Le prix sans mortalité est de 14 794 €. Le modèle prédit une correction d'environ 0,971, "
+                                "ce qui donne 14 369 €, soit 0,5 % de moins que le calcul exact."),
+        ("h", "Dans le détail"),
+        ("p", "Le modèle apprend le logarithme de la correction, ce qui donne toujours des primes positives :"),
         ("f", r"$y=\ln\left(\dfrac{\Pi}{A\,v^{m'}\,a_{n}}\right)\qquad\qquad a_{n}=\dfrac{1-v^n}{i}$"),
         ("p", "Si i = 0, a(n) vaut n. Pour la prime annuelle, on divise aussi par la valeur sans mortalité de m primes de 1 €. Les réserves "
               "sont divisées par A, et le modèle reçoit en plus la réserve calculée sans mortalité. Aucune valeur "
