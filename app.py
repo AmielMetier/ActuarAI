@@ -15,8 +15,8 @@ from ml_models import (
     MODE_LABELS, MODEL_NAMES, N_MIN_CV, N_MIN_TEST, entrainer_modeles, predire_contrat, predire_courbe_reserves,
 )
 from style import (
-    ACCENT, ACCENT_CLAIR, BLEU_NUIT, COULEURS_MODELES, FOND, POLICE, TEXTE, TEXTE_2,
-    activer_haute_resolution, appliquer_style, carte, chemin_icone, gras,
+    ACCENT, ACCENT_CLAIR, BLEU_NUIT, COULEURS_MODELES, FOND, SUR_MAC, TEXTE, TEXTE_2,
+    activer_haute_resolution, appliquer_style, carte, chemin_icone, gras, police,
 )
 
 AUTEURS = "Amiel Metier, Tahitoa Senis, Nicolas Muratore, Lucas Diguet, Gabriel Ferré"
@@ -33,7 +33,8 @@ def nombre_fr(val, dec=2, signe=False):
     if round(val, dec) == 0:
         val = 0.0  # evite d'afficher -0,00
     txt = f"{val:{'+' if signe else ''},.{dec}f}"
-    return txt.replace(",", "\u202f").replace(".", ",")
+    espace = "\u00a0" if SUR_MAC else "\u202f"  # l'espace fine se voit mal dans la police du Mac
+    return txt.replace(",", espace).replace(".", ",")
 
 
 class ActuarAIApp(tk.Tk):
@@ -42,7 +43,7 @@ class ActuarAIApp(tk.Tk):
         self.title("ActuarAI - Tarification et provisionnement d'une rente viagère (TGF05)")
         self.k = appliquer_style(self)
         largeur = min(self.px(1280), int(self.winfo_screenwidth() * 0.95))
-        hauteur = min(self.px(820), int(self.winfo_screenheight() * 0.9))
+        hauteur = min(self.px(820), int(self.winfo_screenheight() * (0.85 if SUR_MAC else 0.9)))  # place pour le Dock
         self.geometry(f"{largeur}x{hauteur}")
         self.minsize(min(self.px(1200), largeur), min(self.px(700), hauteur))
         try:
@@ -95,12 +96,12 @@ class ActuarAIApp(tk.Tk):
         tk.Label(bandeau, text="ActuarAI", bg=BLEU_NUIT, fg="white",
                  font=gras(15)).pack(side=tk.LEFT)
         tk.Label(bandeau, text="Rente viagère temporaire différée, table TGF05", bg=BLEU_NUIT,
-                 fg="#c5d5e0", font=(POLICE, 10)).pack(side=tk.LEFT, padx=self.px(14), pady=(self.px(4), 0))
+                 fg="#c5d5e0", font=police(10)).pack(side=tk.LEFT, padx=self.px(14), pady=(self.px(4), 0))
 
         credits = tk.Frame(bandeau, bg=BLEU_NUIT)
         credits.pack(side=tk.RIGHT)
-        tk.Label(credits, text=AUTEURS, bg=BLEU_NUIT, fg="white", font=(POLICE, 9)).pack(anchor="e")
-        tk.Label(credits, text=FORMATION, bg=BLEU_NUIT, fg="#c5d5e0", font=(POLICE, 8)).pack(anchor="e")
+        tk.Label(credits, text=AUTEURS, bg=BLEU_NUIT, fg="white", font=police(9)).pack(anchor="e")
+        tk.Label(credits, text=FORMATION, bg=BLEU_NUIT, fg="#c5d5e0", font=police(8)).pack(anchor="e")
 
         main = tk.Frame(self, bg=FOND, padx=self.px(12), pady=self.px(10))
         main.pack(fill=tk.BOTH, expand=True)

@@ -1,0 +1,49 @@
+# Construit l'executable Linux et le met dans les Releases
+name: Version Linux
+
+on:
+  push:
+    branches: [version-finale]
+    paths: ["*.py", "*.spec", "data/**", "requirements.txt", ".github/workflows/linux.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: sudo apt-get update && sudo apt-get install -y tk-dev xvfb x11-apps imagemagick fonts-liberation
+      - run: pip install -r requirements.txt pyinstaller==6.22.3
+      - name: Tests
+        run: xvfb-run -a python -m pytest -q
+      - name: Construction
+        run: |
+          pyinstaller --clean --noconfirm ActuarAI.spec
+          tar -czf ActuarAI_Linux.tar.gz -C dist ActuarAI
+      - name: Essai de l'application
+        run: |
+          Xvfb :99 -screen 0 1440x900x24 -dpi 96 &
+          export DISPLAY=:99
+          sleep 2
+          for nom in accueil fenetre; do
+            ./dist/ActuarAI &
+            sleep 50
+            pgrep -x ActuarAI
+            import -window root "linux_$nom.png"
+            pkill -x ActuarAI
+            sleep 3
+          done
+      - name: Mise en ligne
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view linux || gh release create linux --prerelease --target version-finale \
+            --title "ActuarAI pour Linux" \
+            --notes "Taper tar xzf ActuarAI_Linux.tar.gz puis ./ActuarAI dans un terminal."
+          gh release upload linux ActuarAI_Linux.tar.gz linux_accueil.png linux_fenetre.png --clobber

@@ -13,7 +13,10 @@ python app.py
 
 Pour créer l'exécutable Windows, lancer `build_exe.bat`. Le fichier `ActuarAI.exe` est créé dans le dossier `dist`.
 
-La version Mac (puces M1 et suivantes) est construite par GitHub avec `ActuarAI_mac.spec` et se télécharge dans la partie Releases du dépôt. Comme l'application n'est pas signée, il faut taper `xattr -cr ActuarAI.app` dans le Terminal avant de l'ouvrir.
+Les versions Mac (puces M1 et suivantes) et Linux sont construites par GitHub et se téléchargent dans la partie Releases du dépôt.
+
+- Mac : décompresser le zip, puis taper `xattr -cr ActuarAI.app` dans le Terminal avant d'ouvrir l'application, car elle n'est pas signée.
+- Linux : `tar xzf ActuarAI_Linux.tar.gz`, puis `./ActuarAI`.
 
 ## Fichiers
 

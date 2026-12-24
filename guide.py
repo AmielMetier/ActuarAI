@@ -7,7 +7,7 @@ from tkinter import ttk
 from matplotlib.font_manager import FontProperties
 from matplotlib.mathtext import math_to_image
 
-from style import ACCENT_CLAIR, ACCENT_FONCE, BLEU_NUIT, CARTE, POLICE, SUR_MAC, TEXTE, gras
+from style import ACCENT_CLAIR, ACCENT_FONCE, BLEU_NUIT, CARTE, SUR_MAC, TEXTE, gras, police
 
 # Chaque section est une liste de blocs :
 # "p" paragraphe, "h" sous-titre, "f" formule, "d" (terme, definition)
@@ -214,7 +214,7 @@ class Guide(ttk.Frame):
         scroll = ttk.Scrollbar(self, orient=tk.VERTICAL)
         scroll.pack(side=tk.RIGHT, fill=tk.Y)
         self.texte = tk.Text(self, wrap="word", bg=CARTE, fg=TEXTE, relief="flat", highlightthickness=0,
-                             font=(POLICE, 10), padx=int(10 * k), cursor="arrow", width=40, height=10,
+                             font=police(10), padx=int(10 * k), cursor="arrow", width=40, height=10,
                              selectbackground=ACCENT_CLAIR, selectforeground=TEXTE,
                              yscrollcommand=scroll.set)
         self.texte.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)

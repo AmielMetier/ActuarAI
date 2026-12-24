@@ -17,7 +17,12 @@ ACCENT_FONCE = "#175669"
 ACCENT_CLAIR = "#e1eff3"
 ALERTE = "#8a4b00"
 SUR_MAC = sys.platform == "darwin"
-POLICE = "Helvetica Neue" if SUR_MAC else "Segoe UI"
+if sys.platform == "win32":
+    POLICE = "Segoe UI"
+elif SUR_MAC:
+    POLICE = "Helvetica Neue"
+else:
+    POLICE = "Liberation Sans"
 
 COULEURS_MODELES = {
     "KNN": "#f47230",
@@ -28,11 +33,16 @@ COULEURS_MODELES = {
 }
 
 
+def police(taille):
+    # un Mac compte 72 points par pouce au lieu de 96, il faut donc agrandir le texte
+    return (POLICE, round(taille * 96 / 72) if SUR_MAC else taille)
+
+
 def gras(taille):
-    # Segoe UI a une variante demi-grasse, sur Mac on prend le gras normal
-    if SUR_MAC:
-        return (POLICE, taille, "bold")
-    return (POLICE + " Semibold", taille)
+    # Segoe UI a une variante demi-grasse, ailleurs on prend le gras normal
+    if sys.platform == "win32":
+        return (POLICE + " Semibold", taille)
+    return (*police(taille), "bold")
 
 
 def activer_haute_resolution():
@@ -51,14 +61,11 @@ def chemin_icone():
 
 def appliquer_style(root):
     """Applique le theme et renvoie le facteur d'echelle de l'ecran."""
-    if SUR_MAC:
-        # un Mac compte 72 points par pouce, sans ca tout serait plus petit que sous Windows
-        root.tk.call("tk", "scaling", 96 / 72)
-    k = root.winfo_fpixels("1i") / 96
+    k = 1 if SUR_MAC else root.winfo_fpixels("1i") / 96
     px = lambda v: int(round(v * k))
 
     root.configure(bg=FOND)
-    root.option_add("*TCombobox*Listbox.font", (POLICE, 10))
+    root.option_add("*TCombobox*Listbox.font", police(10))
     root.option_add("*TCombobox*Listbox.background", CARTE)
     root.option_add("*TCombobox*Listbox.foreground", TEXTE)
     root.option_add("*TCombobox*Listbox.selectBackground", ACCENT)
@@ -66,12 +73,12 @@ def appliquer_style(root):
 
     st = ttk.Style(root)
     st.theme_use("clam")
-    st.configure(".", background=CARTE, foreground=TEXTE, font=(POLICE, 10), bordercolor=BORD,
+    st.configure(".", background=CARTE, foreground=TEXTE, font=police(10), bordercolor=BORD,
                  lightcolor=CARTE, darkcolor=CARTE, troughcolor=FOND, focuscolor=ACCENT)
 
     st.configure("Titre.TLabel", font=gras(11), foreground=BLEU_NUIT)
-    st.configure("Note.TLabel", font=(POLICE, 9), foreground=TEXTE_2)
-    st.configure("Alerte.TLabel", font=(POLICE, 9), foreground=ALERTE)
+    st.configure("Note.TLabel", font=police(9), foreground=TEXTE_2)
+    st.configure("Alerte.TLabel", font=police(9), foreground=ALERTE)
     st.configure("Chiffre.TLabel", font=gras(18), foreground=BLEU_NUIT)
 
     for nom in ("TCombobox", "TSpinbox"):
