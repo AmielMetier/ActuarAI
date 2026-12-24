@@ -1,0 +1,241 @@
+N,mode,cible,modele,r2
+10,actuariel,prime_annuelle,HistGB,0.8756662456657154
+10,actuariel,prime_annuelle,KNN,0.9196546028031778
+10,actuariel,prime_annuelle,MLP,0.9198160066679094
+10,actuariel,prime_annuelle,Random Forest,0.9301765459293148
+10,actuariel,prime_annuelle,Ridge (Poly d=2),0.8909396606276484
+10,actuariel,prime_unique,HistGB,0.8476979246264327
+10,actuariel,prime_unique,KNN,0.8967452413878033
+10,actuariel,prime_unique,MLP,0.8780709128688627
+10,actuariel,prime_unique,Random Forest,0.8915534317135527
+10,actuariel,prime_unique,Ridge (Poly d=2),0.7913959715570704
+10,actuariel,reserve,HistGB,0.7598802893695054
+10,actuariel,reserve,KNN,0.6689271346218266
+10,actuariel,reserve,MLP,0.8282507280902014
+10,actuariel,reserve,Random Forest,0.7389063874850517
+10,actuariel,reserve,Ridge (Poly d=2),0.6073855348364765
+10,naif,prime_annuelle,HistGB,-0.016058264576284564
+10,naif,prime_annuelle,KNN,-0.008215937044175448
+10,naif,prime_annuelle,MLP,-0.01876950114323872
+10,naif,prime_annuelle,Random Forest,-0.029824446993155895
+10,naif,prime_annuelle,Ridge (Poly d=2),-0.017206112949624375
+10,naif,prime_unique,HistGB,0.114522648620066
+10,naif,prime_unique,KNN,0.13873025442853382
+10,naif,prime_unique,MLP,0.2346858052249846
+10,naif,prime_unique,Random Forest,0.16384485626682144
+10,naif,prime_unique,Ridge (Poly d=2),0.3678711587174214
+10,naif,reserve,HistGB,-0.3562392112522199
+10,naif,reserve,KNN,-0.06241057851417131
+10,naif,reserve,MLP,-0.030494821267407657
+10,naif,reserve,Random Forest,-0.07602031116713959
+10,naif,reserve,Ridge (Poly d=2),-0.1389771700790039
+20,actuariel,prime_annuelle,HistGB,0.9072700830149882
+20,actuariel,prime_annuelle,KNN,0.9492812054552
+20,actuariel,prime_annuelle,MLP,0.9732073668973942
+20,actuariel,prime_annuelle,Random Forest,0.9306952267853713
+20,actuariel,prime_annuelle,Ridge (Poly d=2),0.9533843750675953
+20,actuariel,prime_unique,HistGB,0.8692125105013027
+20,actuariel,prime_unique,KNN,0.9175953450451608
+20,actuariel,prime_unique,MLP,0.9481055507581372
+20,actuariel,prime_unique,Random Forest,0.9062273604103708
+20,actuariel,prime_unique,Ridge (Poly d=2),0.9112237384487255
+20,actuariel,reserve,HistGB,0.8235515160967182
+20,actuariel,reserve,KNN,0.7491162694729705
+20,actuariel,reserve,MLP,0.9020639928287534
+20,actuariel,reserve,Random Forest,0.8149881896176419
+20,actuariel,reserve,Ridge (Poly d=2),0.8479163778189598
+20,naif,prime_annuelle,HistGB,0.055138184460768125
+20,naif,prime_annuelle,KNN,0.09502422291227186
+20,naif,prime_annuelle,MLP,0.13983258065570559
+20,naif,prime_annuelle,Random Forest,0.046921731874195016
+20,naif,prime_annuelle,Ridge (Poly d=2),0.14779198375623737
+20,naif,prime_unique,HistGB,0.10794112655082377
+20,naif,prime_unique,KNN,0.30747286665779816
+20,naif,prime_unique,MLP,0.44572480216715704
+20,naif,prime_unique,Random Forest,0.2519816728816545
+20,naif,prime_unique,Ridge (Poly d=2),0.565941193575894
+20,naif,reserve,HistGB,-0.0599511792983074
+20,naif,reserve,KNN,0.11721058102120085
+20,naif,reserve,MLP,0.20131359767810286
+20,naif,reserve,Random Forest,0.21560121568902868
+20,naif,reserve,Ridge (Poly d=2),0.26237892309572486
+30,actuariel,prime_annuelle,HistGB,0.94440741875575
+30,actuariel,prime_annuelle,KNN,0.9408187675342137
+30,actuariel,prime_annuelle,MLP,0.9847533043770492
+30,actuariel,prime_annuelle,Random Forest,0.9315032669579818
+30,actuariel,prime_annuelle,Ridge (Poly d=2),0.9550639761906681
+30,actuariel,prime_unique,HistGB,0.9086793027616056
+30,actuariel,prime_unique,KNN,0.9380484187319935
+30,actuariel,prime_unique,MLP,0.9572697980082809
+30,actuariel,prime_unique,Random Forest,0.9083333936919117
+30,actuariel,prime_unique,Ridge (Poly d=2),0.9190300393324335
+30,actuariel,reserve,HistGB,0.8370411687324791
+30,actuariel,reserve,KNN,0.7795218652725344
+30,actuariel,reserve,MLP,0.9270442219442536
+30,actuariel,reserve,Random Forest,0.8084964586176163
+30,actuariel,reserve,Ridge (Poly d=2),0.9101438943386249
+30,naif,prime_annuelle,HistGB,0.13763813213616238
+30,naif,prime_annuelle,KNN,0.03294105770494726
+30,naif,prime_annuelle,MLP,0.15888500363048508
+30,naif,prime_annuelle,Random Forest,0.03721569138531822
+30,naif,prime_annuelle,Ridge (Poly d=2),0.17709825148522151
+30,naif,prime_unique,HistGB,0.3783830993559666
+30,naif,prime_unique,KNN,0.3064345367873582
+30,naif,prime_unique,MLP,0.5532670275294125
+30,naif,prime_unique,Random Forest,0.2298097399062109
+30,naif,prime_unique,Ridge (Poly d=2),0.7200233746071796
+30,naif,reserve,HistGB,0.1760125260956079
+30,naif,reserve,KNN,0.15300282189933812
+30,naif,reserve,MLP,0.34830425935313114
+30,naif,reserve,Random Forest,0.19834648423730428
+30,naif,reserve,Ridge (Poly d=2),0.4236607953447856
+50,actuariel,prime_annuelle,HistGB,0.9801766810994271
+50,actuariel,prime_annuelle,KNN,0.96677921281435
+50,actuariel,prime_annuelle,MLP,0.9885671446676921
+50,actuariel,prime_annuelle,Random Forest,0.9506898335244368
+50,actuariel,prime_annuelle,Ridge (Poly d=2),0.9637745209376762
+50,actuariel,prime_unique,HistGB,0.9556605653301864
+50,actuariel,prime_unique,KNN,0.9498515432264484
+50,actuariel,prime_unique,MLP,0.9839084199284833
+50,actuariel,prime_unique,Random Forest,0.9167611257567094
+50,actuariel,prime_unique,Ridge (Poly d=2),0.9768792448540002
+50,actuariel,reserve,HistGB,0.8646941491124089
+50,actuariel,reserve,KNN,0.8378527206001616
+50,actuariel,reserve,MLP,0.963107910619891
+50,actuariel,reserve,Random Forest,0.8574116281180876
+50,actuariel,reserve,Ridge (Poly d=2),0.9391978132453789
+50,naif,prime_annuelle,HistGB,0.2707149066907102
+50,naif,prime_annuelle,KNN,0.09319451190817063
+50,naif,prime_annuelle,MLP,0.30529429924451335
+50,naif,prime_annuelle,Random Forest,0.07968536231806989
+50,naif,prime_annuelle,Ridge (Poly d=2),0.29553401935094736
+50,naif,prime_unique,HistGB,0.6331479297183309
+50,naif,prime_unique,KNN,0.4820607796991212
+50,naif,prime_unique,MLP,0.6892284782410569
+50,naif,prime_unique,Random Forest,0.3843084485753204
+50,naif,prime_unique,Ridge (Poly d=2),0.8156109168601914
+50,naif,reserve,HistGB,0.3745954506099788
+50,naif,reserve,KNN,0.2551096045300978
+50,naif,reserve,MLP,0.5559482732305023
+50,naif,reserve,Random Forest,0.3963574166504126
+50,naif,reserve,Ridge (Poly d=2),0.4355208501304926
+75,actuariel,prime_annuelle,HistGB,0.9857596833033044
+75,actuariel,prime_annuelle,KNN,0.9703672129668243
+75,actuariel,prime_annuelle,MLP,0.9884752575007404
+75,actuariel,prime_annuelle,Random Forest,0.9602984735833819
+75,actuariel,prime_annuelle,Ridge (Poly d=2),0.9760300325912807
+75,actuariel,prime_unique,HistGB,0.9708861474263795
+75,actuariel,prime_unique,KNN,0.9698988028271158
+75,actuariel,prime_unique,MLP,0.9837265702922198
+75,actuariel,prime_unique,Random Forest,0.9350047166443488
+75,actuariel,prime_unique,Ridge (Poly d=2),0.982720910125289
+75,actuariel,reserve,HistGB,0.9559630863741492
+75,actuariel,reserve,KNN,0.9111399909827833
+75,actuariel,reserve,MLP,0.9698632605945986
+75,actuariel,reserve,Random Forest,0.9216549704183231
+75,actuariel,reserve,Ridge (Poly d=2),0.9664936126071079
+75,naif,prime_annuelle,HistGB,0.3337820526751636
+75,naif,prime_annuelle,KNN,0.15578157863916142
+75,naif,prime_annuelle,MLP,0.28719648375777707
+75,naif,prime_annuelle,Random Forest,0.1590722991285033
+75,naif,prime_annuelle,Ridge (Poly d=2),0.3419452473232266
+75,naif,prime_unique,HistGB,0.6584550240759923
+75,naif,prime_unique,KNN,0.6854582207183635
+75,naif,prime_unique,MLP,0.8946273589906787
+75,naif,prime_unique,Random Forest,0.5264050537698259
+75,naif,prime_unique,Ridge (Poly d=2),0.8622751102425126
+75,naif,reserve,HistGB,0.4894431597396879
+75,naif,reserve,KNN,0.31689461957600873
+75,naif,reserve,MLP,0.6524481639260153
+75,naif,reserve,Random Forest,0.4142152149425419
+75,naif,reserve,Ridge (Poly d=2),0.47786532717413044
+100,actuariel,prime_annuelle,HistGB,0.986256831914534
+100,actuariel,prime_annuelle,KNN,0.9827562978371815
+100,actuariel,prime_annuelle,MLP,0.9904748269371619
+100,actuariel,prime_annuelle,Random Forest,0.9691804960811976
+100,actuariel,prime_annuelle,Ridge (Poly d=2),0.9772255419593511
+100,actuariel,prime_unique,HistGB,0.985696193136036
+100,actuariel,prime_unique,KNN,0.9766021044985883
+100,actuariel,prime_unique,MLP,0.9918783580595747
+100,actuariel,prime_unique,Random Forest,0.9693365395345401
+100,actuariel,prime_unique,Ridge (Poly d=2),0.9789518854405477
+100,actuariel,reserve,HistGB,0.9777485794808254
+100,actuariel,reserve,KNN,0.9133198988347129
+100,actuariel,reserve,MLP,0.9816983011063708
+100,actuariel,reserve,Random Forest,0.9504986251823463
+100,actuariel,reserve,Ridge (Poly d=2),0.9697634289215519
+100,naif,prime_annuelle,HistGB,0.38986342401831564
+100,naif,prime_annuelle,KNN,0.19950755760034555
+100,naif,prime_annuelle,MLP,0.39996005814650715
+100,naif,prime_annuelle,Random Forest,0.2497682069206172
+100,naif,prime_annuelle,Ridge (Poly d=2),0.4444519372306246
+100,naif,prime_unique,HistGB,0.7581868866087513
+100,naif,prime_unique,KNN,0.7604555617361574
+100,naif,prime_unique,MLP,0.9445180708385613
+100,naif,prime_unique,Random Forest,0.5175099181859708
+100,naif,prime_unique,Ridge (Poly d=2),0.8917604091912348
+100,naif,reserve,HistGB,0.5675574198680604
+100,naif,reserve,KNN,0.3532171675971918
+100,naif,reserve,MLP,0.7342547878458869
+100,naif,reserve,Random Forest,0.4855908063980019
+100,naif,reserve,Ridge (Poly d=2),0.5086024596823746
+150,actuariel,prime_annuelle,HistGB,0.9962595611132963
+150,actuariel,prime_annuelle,KNN,0.9891327432435038
+150,actuariel,prime_annuelle,MLP,0.9929646754980023
+150,actuariel,prime_annuelle,Random Forest,0.9830995778930539
+150,actuariel,prime_annuelle,Ridge (Poly d=2),0.979029987075755
+150,actuariel,prime_unique,HistGB,0.9884652240812266
+150,actuariel,prime_unique,KNN,0.9892630302551367
+150,actuariel,prime_unique,MLP,0.9936570970381241
+150,actuariel,prime_unique,Random Forest,0.9713628589186948
+150,actuariel,prime_unique,Ridge (Poly d=2),0.9787781050137728
+150,actuariel,reserve,HistGB,0.9834555354420705
+150,actuariel,reserve,KNN,0.9353031847101095
+150,actuariel,reserve,MLP,0.9869017783599557
+150,actuariel,reserve,Random Forest,0.959880016825685
+150,actuariel,reserve,Ridge (Poly d=2),0.9763833634476278
+150,naif,prime_annuelle,HistGB,0.5497854858302496
+150,naif,prime_annuelle,KNN,0.22579239134501172
+150,naif,prime_annuelle,MLP,0.5453170519695698
+150,naif,prime_annuelle,Random Forest,0.3758390087460839
+150,naif,prime_annuelle,Ridge (Poly d=2),0.4694277484543983
+150,naif,prime_unique,HistGB,0.8413666403807616
+150,naif,prime_unique,KNN,0.6979311851445267
+150,naif,prime_unique,MLP,0.9343561546090883
+150,naif,prime_unique,Random Forest,0.6601154358608057
+150,naif,prime_unique,Ridge (Poly d=2),0.8926923172946534
+150,naif,reserve,HistGB,0.6082030962260372
+150,naif,reserve,KNN,0.3504057715337424
+150,naif,reserve,MLP,0.7990292000948414
+150,naif,reserve,Random Forest,0.5359983068237806
+150,naif,reserve,Ridge (Poly d=2),0.5581645946582734
+200,actuariel,prime_annuelle,HistGB,0.993315345610532
+200,actuariel,prime_annuelle,KNN,0.9896302303514249
+200,actuariel,prime_annuelle,MLP,0.9952958776077239
+200,actuariel,prime_annuelle,Random Forest,0.9876376369672146
+200,actuariel,prime_annuelle,Ridge (Poly d=2),0.9882580215090347
+200,actuariel,prime_unique,HistGB,0.9912762223519743
+200,actuariel,prime_unique,KNN,0.9863883548056426
+200,actuariel,prime_unique,MLP,0.9959267144843598
+200,actuariel,prime_unique,Random Forest,0.9760494473733569
+200,actuariel,prime_unique,Ridge (Poly d=2),0.9852327446237453
+200,actuariel,reserve,HistGB,0.9850875558415247
+200,actuariel,reserve,KNN,0.9366264975897514
+200,actuariel,reserve,MLP,0.989138088966228
+200,actuariel,reserve,Random Forest,0.9497042808386651
+200,actuariel,reserve,Ridge (Poly d=2),0.9689364623731703
+200,naif,prime_annuelle,HistGB,0.5931934658758031
+200,naif,prime_annuelle,KNN,0.22383255539077673
+200,naif,prime_annuelle,MLP,0.5669468213954012
+200,naif,prime_annuelle,Random Forest,0.4073410842087485
+200,naif,prime_annuelle,Ridge (Poly d=2),0.4874814531592119
+200,naif,prime_unique,HistGB,0.8494053047964014
+200,naif,prime_unique,KNN,0.7740538252249201
+200,naif,prime_unique,MLP,0.9225553171554689
+200,naif,prime_unique,Random Forest,0.6820644827838223
+200,naif,prime_unique,Ridge (Poly d=2),0.9017274590512678
+200,naif,reserve,HistGB,0.6920159782196422
+200,naif,reserve,KNN,0.39675503800817424
+200,naif,reserve,MLP,0.8451476400258124
+200,naif,reserve,Random Forest,0.6169898932224605
+200,naif,reserve,Ridge (Poly d=2),0.5987402312413896
