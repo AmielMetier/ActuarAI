@@ -1,0 +1,43 @@
+# Construit l'executable Windows et le met dans les Releases
+name: Version Windows
+
+on:
+  push:
+    branches: [version-finale]
+    paths: ["*.py", "*.spec", "data/**", "requirements.txt", ".github/workflows/windows.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt pyinstaller==6.22.3
+      - name: Tests
+        run: python -m pytest -q
+      - name: Construction
+        run: pyinstaller --clean --noconfirm ActuarAI.spec
+      - name: Essai de l'application
+        run: |
+          Start-Process dist/ActuarAI.exe
+          Start-Sleep 75
+          $p = Get-Process ActuarAI | Where-Object { $_.MainWindowTitle -like "*Tarification*" -or $_.MainWindowTitle -like "Bienvenue*" }
+          Get-Process ActuarAI | Format-Table Id, Responding, MainWindowTitle
+          if (-not $p) { exit 1 }
+          python -c "from PIL import ImageGrab; ImageGrab.grab().save('windows_fenetre.png')"
+          Stop-Process -Name ActuarAI -Force
+      - name: Mise en ligne
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view windows || gh release create windows --prerelease --target version-finale \
+            --title "ActuarAI pour Windows" \
+            --notes "Télécharger ActuarAI.exe et double-cliquer dessus. Si Windows affiche un avertissement, cliquer sur « Informations complémentaires », puis « Exécuter quand même »."
+          gh release upload windows dist/ActuarAI.exe windows_fenetre.png --clobber

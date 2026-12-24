@@ -1,0 +1,445 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\frenchsetup{ItemLabels=\textbullet}
+\graphicspath{{figures/}}
+\captionsetup{font=small,labelfont=bf}
+\newcommand{\acompleter}[1]{\textcolor{red}{[À compléter : #1]}}
+\newcommand{\euro}{~\texteuro}
+
+\title{\textbf{ActuarAI}\\[6pt]
+\large Prix et réserves d'une rente viagère temporaire différée\\
+par le calcul actuariel et par apprentissage automatique}
+\author{Amiel Metier, Tahitoa Senis, Nicolas Muratore, Lucas Diguet, Gabriel Ferré\\[4pt]
+\normalsize Polytech Nice Sophia, MAM parcours IMAFA}
+\date{Projet 2026-2027, rendu du 10 janvier 2027}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Introduction}
+
+ActuarAI calcule le prix et les réserves d'une rente viagère de deux façons. La première applique les formules actuarielles avec la table TGF05 et donne le résultat exact. La seconde utilise des modèles d'apprentissage automatique, entraînés sur 200 contrats au maximum, que le logiciel génère et tarife lui-même.
+
+Puisque la formule existe, les modèles ne peuvent que s'en approcher. On cherche donc à savoir jusqu'où ils y arrivent avec si peu d'exemples, et ce qui les aide le plus. Le résultat principal est que la préparation des données compte bien plus que le choix du modèle : avec les données brutes, HistGB fait 105~\% d'erreur médiane sur la prime annuelle, contre 2~\% avec des données préparées.
+
+Nous présentons d'abord les formules, puis le jeu de données et l'étude des modèles. Le guide utilisateur est en section~\ref{sec:guide} et notre usage de l'IA en section~\ref{sec:ia}.
+
+\section{Calcul actuariel}\label{sec:actuariel}
+
+\subsection{Le contrat}
+
+Une assurée d'âge $x$ souscrit à la date 0. Elle paie $m$ primes annuelles en début d'année, aux dates $0, 1, \dots, m-1$. Après un différé de $m'$ années, elle reçoit une rente $A$ en fin d'année, aux dates $m'+1, \dots, m'+n$. Les primes et les rentes s'arrêtent à son décès. Le taux technique est $i$ et on note $v = 1/(1+i)$.
+
+\subsection{Survie}
+
+TGF05 est une table par génération : la mortalité dépend de l'âge et de l'année de naissance. Si $\ell_x$ est le nombre de survivantes à l'âge $x$ dans la génération de l'assurée, la probabilité qu'elle soit en vie $k$ années plus tard est
+\[
+{}_kp_x = \frac{\ell_{x+k}}{\ell_x}.
+\]
+La génération change beaucoup le résultat aux grands âges (figure~\ref{fig:survie}). Une femme de 50 ans née en 1950 a 63~\% de chances d'atteindre 90 ans d'après la table, contre 87~\% pour une femme née en 2005.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{survie}
+\caption{Survie à partir de 50 ans pour trois générations de TGF05.}
+\label{fig:survie}
+\end{figure}
+
+La table couvre les générations 1900 à 2005. Pour les plus anciennes, elle ne commence pas à la naissance mais à l'âge atteint en 1996, par exemple 36 ans pour la génération 1960. Une assurée née après 2005 est rattachée à la génération 2005.
+
+\subsection{Prime unique}
+
+La prime unique est la valeur actuelle probable des rentes :
+\begin{equation}
+\Pi = A \sum_{k=m'+1}^{m'+n} v^k \, {}_kp_x .
+\label{eq:pu}
+\end{equation}
+Avec les nombres de commutation $D_x = v^x \ell_x$ et $N_x = \sum_{k\ge 0} D_{x+k}$, elle s'écrit aussi
+\[
+\Pi = A\,\frac{N_{x+m'+1} - N_{x+m'+n+1}}{D_x}.
+\]
+
+\subsection{Prime annuelle}
+
+À la souscription, la valeur des primes doit être égale à celle des rentes. Comme les primes sont payées d'avance,
+\begin{equation}
+P = \frac{\Pi}{\displaystyle\sum_{k=0}^{m-1} v^k \, {}_kp_x}
+  = A\,\frac{N_{x+m'+1} - N_{x+m'+n+1}}{N_x - N_{x+m}} .
+\label{eq:pa}
+\end{equation}
+Pour $m = 1$, on retrouve la prime unique.
+
+\subsection{Réserves}
+
+La réserve à la date $t$ est la valeur des rentes à venir moins celle des primes à recevoir. Nous la prenons juste après le versement de la rente de la date $t$ et juste avant le paiement de la prime :
+\begin{equation}
+V(t) = A \sum_{k=\max(m',t)+1}^{m'+n} v^{k-t}\, {}_{k-t}p_{x+t}
+\;-\; P \sum_{k=t}^{m-1} v^{k-t}\, {}_{k-t}p_{x+t} .
+\label{eq:reserve}
+\end{equation}
+La deuxième somme est nulle dès que $t \ge m$. On a $V(0) = 0$, puisque les deux engagements sont égaux au départ, et $V(m'+n) = 0$, puisqu'il ne reste rien à verser.
+
+Pour vérifier la formule, nous recalculons les réserves de proche en proche avec la relation de Fouret, en partant de $V(0)=0$ :
+\[
+V(t+1) = \frac{\big(V(t) + P_t\big)(1+i)}{p_{x+t}} - R_{t+1},
+\]
+où $P_t$ est la prime payée à la date $t$ et $R_{t+1}$ la rente versée à la date $t+1$ (0 s'il n'y a rien à payer). Sur 200 contrats tirés au hasard, l'écart entre les deux calculs reste inférieur à $10^{-9}$ pour une rente de 1\euro.
+
+\subsection{Un exemple}\label{sec:exemple}
+
+Prenons une assurée de 40 ans née en 1986, avec $m = 10$ primes, un différé $m' = 10$, $n = 20$ rentes de 1\,000\euro{} et un taux de 1,5~\%. La somme de la formule~\eqref{eq:pu} vaut 14,4466 et celle des primes 9,3337. On obtient
+\[
+\Pi = 14\,446{,}62\text{\euro}, \qquad P = \frac{14\,446{,}62}{9{,}3337} = 1\,547{,}79\text{\euro}.
+\]
+Au bout de 5 ans, les rentes à venir valent 15\,611,23\euro{} et les primes restantes 7\,500,78\euro, donc $V(5) = 8\,110{,}46$\euro{} (l'écart d'un centime vient des arrondis). C'est le contrat affiché à l'ouverture du logiciel, qui donne le calcul complet année par année.
+
+\subsection{La condition \texorpdfstring{$m \le m' + n$}{m <= m' + n}}
+
+Nous avons ajouté une condition qui n'est pas dans le sujet : le paiement des primes ne peut pas dépasser la fin de la rente. Sans elle, l'assurée paierait encore des primes après sa dernière rente, alors que l'assureur ne lui doit plus rien. Elle aurait alors tout intérêt à arrêter de payer. Cette condition retire 59 des 252 combinaisons possibles de $(m, m', n)$, soit 23,4~\%.
+
+Elle n'empêche pas toutes les réserves négatives. Sans différé et avec autant de primes que de rentes ($m' = 0$ et $m = n$), la prime est la même chaque année alors que le risque de décès augmente. Pour une assurée de 60 ans, 40 primes, 40 rentes de 1\,000\euro{} et un taux nul, la réserve descend jusqu'à $-440$\euro. Nous gardons ces valeurs telles quelles, car elles sont conformes à la formule~\eqref{eq:reserve}.
+
+\section{Jeu de données}\label{sec:donnees}
+
+\subsection{Génération}
+
+L'utilisateur choisit $N$ entre 1 et 200, et les contrats sont tirés à ce moment-là. Chaque paramètre prend une valeur au hasard dans la liste du sujet (tableau~\ref{tab:param}). On tire d'abord $m'$ et $n$, puis $m$ parmi les valeurs qui respectent $m \le m'+n$. Un contrat déjà tiré est refusé.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{ll}
+\toprule
+Paramètre & Valeurs \\
+\midrule
+Âge $x$ & 20, 30, 40, 50, 60 \\
+Nombre de primes $m$ & 1, 5, 10, 20, 30, 40 \\
+Différé $m'$ & 0, 1, 5, 10, 20, 30, 40 \\
+Nombre de rentes $n$ & 1, 5, 10, 20, 30, 40 \\
+Taux $i$ & 0 ; 0,5 ; 1 ; 1,5 ; 2 ; 2,5~\% \\
+Rente $A$ & 50, 100, 200, 400, 800, 1\,000, 2\,000\euro \\
+Génération & année de souscription entre 1996 et 2025, moins l'âge \\
+\bottomrule
+\end{tabular}
+\caption{Valeurs utilisées pour tirer les contrats.}
+\label{tab:param}
+\end{table}
+
+Pour la génération, nous tirons une année de souscription et nous retirons l'âge. Une génération tirée directement donnerait des cas absents de la table, comme une assurée de 20 ans née en 1920.
+
+Chaque contrat donne une ligne avec ses deux primes. Pour les réserves, il donne plusieurs lignes : huit dates environ réparties sur la durée du contrat, plus la fin du paiement des primes et la fin du différé. Avec $N = 200$ et la graine 42, on obtient 1\,794 réserves.
+
+\subsection{Analyse}
+
+Les chiffres qui suivent portent sur ce jeu de 200 contrats (graine 42).
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lrrrrr}
+\toprule
+En euros & Minimum & 1\textsuperscript{er} quartile & Médiane & Moyenne & Maximum \\
+\midrule
+Prime unique & 15,56 & 616,95 & 1\,840,39 & 6\,159,32 & 63\,230,74 \\
+Prime annuelle & 1,26 & 86,58 & 346,85 & 1\,416,95 & 21\,068,69 \\
+\bottomrule
+\end{tabular}
+\caption{Primes du jeu de données, $N = 200$.}
+\label{tab:stats}
+\end{table}
+
+Les primes sont très dispersées. La moyenne de la prime unique vaut plus de trois fois la médiane, et les 20 contrats les plus chers représentent à eux seuls 49~\% du total. Un modèle entraîné directement en euros va donc surtout chercher à bien prédire ces gros contrats. Sur une échelle logarithmique, la répartition est beaucoup plus régulière (figure~\ref{fig:donnees}), ce qui nous a menés à travailler avec le logarithme.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{donnees}
+\caption{Répartition des primes (échelle logarithmique) et des durées de paiement.}
+\label{fig:donnees}
+\end{figure}
+
+La condition $m \le m'+n$ se voit sur le graphique de droite : il y a 51 contrats avec $m = 1$ et seulement 13 avec $m = 40$. Les modèles ont donc peu d'exemples de primes payées sur une longue durée.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{correlations}
+\caption{Corrélations de rang (Spearman) entre les paramètres et les primes.}
+\label{fig:corr}
+\end{figure}
+
+La prime unique dépend surtout de la rente $A$ (0,64) et du nombre de rentes $n$ (0,51). Elle baisse avec le différé et le taux. Pour la prime annuelle, $m$ compte aussi beaucoup ($-0{,}46$), puisqu'on répartit le même coût sur plus de versements. La petite corrélation entre $m$ et la prime unique (0,13) est un effet de notre condition : $m$ n'entre pas dans la formule~\eqref{eq:pu}, mais un grand $m$ n'est possible qu'avec un contrat long.
+
+L'âge a peu d'effet ($-0{,}12$). Avant 80 ans la mortalité reste assez faible dans TGF05, et elle ne pèse vraiment que sur les contrats qui vont jusqu'aux grands âges. Ce sont aussi les contrats les plus difficiles à prédire (section~\ref{sec:erreurs}).
+
+\section{Étude des modèles}\label{sec:ml}
+
+\subsection{Modèles testés}
+
+Nous avons pris cinq modèles de \texttt{scikit-learn} qui fonctionnent différemment :
+\begin{itemize}
+\item KNN fait la moyenne des contrats les plus proches ;
+\item Ridge est une régression linéaire sur un polynôme de degré 2, avec une pénalité sur les coefficients ;
+\item Random Forest fait la moyenne de 150 arbres de décision ;
+\item HistGB construit des arbres à la suite, chacun corrigeant l'erreur des précédents ;
+\item MLP est un réseau de neurones à deux couches cachées.
+\end{itemize}
+Chaque modèle est entraîné trois fois, pour la prime unique, la prime annuelle et la réserve. Dans le dernier cas, la date $t$ fait partie des entrées. KNN, Ridge et MLP reçoivent des variables centrées et réduites, ce dont les arbres n'ont pas besoin.
+
+\subsection{Comment les modèles sont notés}\label{sec:notes}
+
+Le logiciel entraîne les modèles sur 80~\% des contrats et les note sur les 20~\% restants. Pour les réserves, toutes les dates d'un contrat vont du même côté. Autrement, le modèle verrait $V(4)$ et $V(6)$ pendant l'entraînement et n'aurait presque rien à faire pour retrouver $V(5)$.
+
+Avec 200 contrats, le jeu de test n'en contient que 40 et les scores changent beaucoup d'un tirage à l'autre. Pour ce rapport, nous avons donc ajouté un jeu externe de 500 contrats (4\,462 réserves), que les modèles ne voient jamais. Sauf indication contraire, les chiffres sont des médianes sur cinq jeux d'entraînement différents.
+
+Nous regardons surtout deux scores. Le $R^2$ en euros dépend beaucoup des gros contrats. L'erreur relative médiane décrit mieux un contrat ordinaire : la moitié des prédictions font mieux, l'autre moitié moins bien. Il est arrivé qu'un modèle ait un bon $R^2$ et une mauvaise erreur médiane, ou l'inverse, donc nous donnons les deux.
+
+\subsection{Préparation des données}\label{sec:prep}
+
+Nous comparons deux façons de présenter les données aux modèles, que l'on retrouve dans le logiciel. Les contrats, les cinq modèles et le calcul actuariel de référence restent les mêmes. Le mode Actuariel reste une estimation par les modèles, à ne pas confondre avec le calcul actuariel.
+
+En mode Normal, le modèle reçoit les paramètres du contrat et doit prédire un montant en euros.
+
+En mode Actuariel, on calcule d'abord ce que vaudrait la prime si l'assurée était certaine de survivre :
+\[
+\Pi^{0} = A\, v^{m'} a_n, \qquad P^{0} = \frac{\Pi^{0}}{(1+i)\,a_m}, \qquad a_n = \frac{1-v^n}{i} \quad (a_n = n \text{ si } i = 0).
+\]
+Le modèle apprend $\ln(\Pi/\Pi^{0})$ ou $\ln(P/P^{0})$, c'est-à-dire l'effet de la mortalité. On repasse ensuite en euros, et le prix prédit est toujours positif. Les réserves peuvent être nulles ou négatives, donc on ne peut pas prendre le logarithme. On divise simplement par $A$, et on donne aussi au modèle la réserve calculée sans mortalité. Aucune valeur de TGF05 n'entre dans ces calculs, les modèles ne la connaissent qu'à travers les contrats d'entraînement.
+
+Prenons la prime unique du contrat affiché à l'ouverture du logiciel, avec HistGB et 200 contrats (graine 42). Le calcul exact donne 14\,447\euro{}. En mode Normal, le modèle prédit directement 11\,798\euro{}, soit 18~\% de moins. En mode Actuariel, la prime sans mortalité vaut 14\,794\euro{} et le modèle prédit une correction de 0,971, ce qui donne 14\,369\euro{}, soit 0,5~\% de moins que le calcul exact.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{Prime unique} & \multicolumn{2}{c}{Prime annuelle} & \multicolumn{2}{c}{Réserves} \\
+ & \multicolumn{2}{c}{erreur médiane} & \multicolumn{2}{c}{erreur médiane} & \multicolumn{2}{c}{$R^2$} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Modèle & Normal & Actuariel & Normal & Actuariel & Normal & Actuariel \\
+\midrule
+KNN & 58,3~\% & 0,9~\% & 97,7~\% & 1,0~\% & 0,428 & 0,935 \\
+Ridge & 36,9~\% & 11,6~\% & 222,5~\% & 11,3~\% & 0,587 & 0,974 \\
+Random Forest & 38,0~\% & 2,6~\% & 77,2~\% & 2,7~\% & 0,633 & 0,965 \\
+HistGB & 33,3~\% & 1,9~\% & 104,7~\% & 2,1~\% & 0,697 & 0,982 \\
+MLP & 32,1~\% & 2,9~\% & 177,7~\% & 3,6~\% & 0,835 & 0,991 \\
+\bottomrule
+\end{tabular}
+\caption{Effet de la préparation des données. $N = 200$, réglages par défaut, test sur 500 contrats.}
+\label{tab:modes}
+\end{table}
+
+En mode Normal, aucun modèle n'est utilisable pour donner un prix. En mode Actuariel, quatre modèles sur cinq passent sous 4~\% d'erreur médiane sur les deux primes.
+
+Ce gain vient en grande partie de la formule sans mortalité. Utilisée seule, sans aucun modèle, elle fait déjà 2,9~\% d'erreur médiane sur la prime unique et 2,4~\% sur la prime annuelle, parce que beaucoup de contrats se terminent avant les âges où la mortalité compte. Pour un contrat ordinaire, HistGB fait donc à peine mieux qu'elle, et Random Forest et MLP ne font pas mieux.
+
+Les modèles servent surtout sur les contrats longs, où la formule sans mortalité surestime beaucoup le prix. Son $R^2$ est de 0,84 sur la prime annuelle (0,99 pour HistGB) et de 0,61 sur les réserves (0,98 pour HistGB). Quand l'assurée a 80 ans ou plus, elle ne marche plus du tout pour les réserves, avec un $R^2$ négatif, alors que HistGB est encore à 0,91.
+
+\subsection{Réglage des paramètres}\label{sec:cv}
+
+Les réglages sont choisis par validation croisée. Les 160 contrats d'entraînement sont coupés en cinq groupes, le modèle s'entraîne sur quatre et il est noté sur le cinquième, cinq fois de suite. On garde le réglage qui a la meilleure moyenne. Pour les réserves, un contrat reste entier dans un seul groupe.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}lp{5.2cm}lc@{}}
+\toprule
+Modèle & Valeurs testées & Réglage retenu & $R^2$ des réglages \\
+\midrule
+KNN & voisins 3, 5, 7, 10 ; poids uniformes ou selon la distance & 7, distance & 0,22 à 0,47 \\
+Ridge & $\alpha$ = 0,1 ; 1 ; 10 & $\alpha = 1$ & 0,49 à 0,60 \\
+Random Forest & profondeur 8, 12, libre ; feuilles de 1 ou 3 contrats & 12, feuilles de 1 & 0,54 à 0,63 \\
+HistGB & profondeur 3, 5 ; pas 0,05, 0,1 ; feuilles de 1 ou 5 & 3, pas 0,05, feuilles de 1 & 0,51 à 0,68 \\
+MLP & couches (32) ou (64, 32) ; $\alpha$ = 0,001 ; 0,01 & (64, 32), $\alpha = 0{,}001$ & 0,64 à 0,67 \\
+\bottomrule
+\end{tabular}
+\caption{Validation croisée pour la prime annuelle, $N = 200$, graine 2026. Le $R^2$ est calculé sur $\ln(P/P^0)$, d'où des valeurs plus basses qu'en euros.}
+\label{tab:grille}
+\end{table}
+
+KNN et HistGB sont les plus sensibles à leurs réglages. KNN a besoin d'environ sept voisins : avec trois, il suit trop chaque contrat. Pour HistGB, les arbres peu profonds marchent mieux à condition d'autoriser les feuilles d'un seul contrat. Pour Random Forest, la profondeur ne change presque rien, seule la taille des feuilles compte. Le réseau à deux couches bat légèrement celui à une couche.
+
+Il faut lire ces différences avec prudence, car l'écart-type entre les cinq groupes va jusqu'à 0,23. Sur le jeu externe, le réglage apporte d'ailleurs peu (tableau~\ref{tab:final}). L'erreur médiane de Random Forest sur la prime annuelle passe de 1,5 à 1,1~\%, celle de HistGB de 1,8 à 1,4~\%. Sur les réserves, HistGB devient même un peu moins bon ($R^2$ de 0,963 avant, 0,950 après). Comme l'optimisation prend une à deux minutes pour $N = 200$, contre quelques secondes sans elle, elle est désactivée au démarrage du logiciel.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{Prime unique} & \multicolumn{2}{c}{Prime annuelle} & \multicolumn{2}{c}{Réserves} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Modèle & $R^2$ & Err. méd. & $R^2$ & Err. méd. & $R^2$ & Err. moyenne \\
+\midrule
+KNN & 0,935 & 0,9~\% & 0,946 & 1,0~\% & 0,920 & 861\euro \\
+Ridge & 0,989 & 4,8~\% & 0,989 & 5,2~\% & 0,934 & 608\euro \\
+Random Forest & 0,972 & 1,3~\% & 0,977 & 1,1~\% & 0,930 & 404\euro \\
+HistGB & 0,979 & 1,6~\% & 0,985 & 1,4~\% & 0,950 & 399\euro \\
+MLP & 0,995 & 1,2~\% & 0,996 & 2,1~\% & 0,972 & 403\euro \\
+\bottomrule
+\end{tabular}
+\caption{Modèles réglés par validation croisée, un seul jeu d'entraînement ($N = 200$, graine 2026), test sur 500 contrats.}
+\label{tab:final}
+\end{table}
+
+Ce tableau repose sur un seul tirage, ce qui explique les différences avec le tableau~\ref{tab:modes}. Pour Ridge, dont le réglage n'a pas changé sur la prime annuelle, l'erreur médiane est de 5,2~\% ici et de 11,3~\% en médiane sur cinq autres tirages. Le hasard du tirage pèse donc parfois plus que le réglage.
+
+\subsection{Choix de la taille du jeu}
+
+Nous avons entraîné les modèles sur des jeux de 10 à 200 contrats, avec cinq tirages pour chaque taille (figure~\ref{fig:lc}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{apprentissage}
+\caption{Courbes d'apprentissage en mode Actuariel, $R^2$ médian sur 500 contrats externes.}
+\label{fig:lc}
+\end{figure}
+
+Pour les primes, tous les modèles dépassent 0,95 à partir de 75 contrats, sauf Random Forest sur la prime unique (0,935). Les réserves en demandent plus : HistGB est à 0,865 avec 50 contrats, 0,978 avec 100 et 0,985 avec 200. Entre 100 et 200 contrats, le $R^2$ bouge peu mais l'erreur médiane baisse encore. Pour HistGB, elle passe de 2,9 à 2,1~\% sur la prime annuelle et de 3,4 à 1,9~\% sur la prime unique.
+
+Nous retenons donc $N = 200$, qui est la valeur par défaut du logiciel. L'entraînement reste rapide, et c'est à cette taille que la plupart des modèles sont les plus précis. Un jeu de 100 suffit pour avoir un ordre de grandeur correct. En dessous de 50, les résultats dépendent trop du tirage.
+
+\subsection{Où les modèles se trompent}\label{sec:erreurs}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{erreur_differe}
+\caption{Erreur médiane sur la prime annuelle selon le différé ($N = 200$, échelle logarithmique).}
+\label{fig:differe}
+\end{figure}
+
+L'erreur dépend surtout du différé. Jusqu'à 10 ans, KNN, Random Forest et HistGB restent sous 2~\%. À 40 ans de différé, l'erreur médiane est de 11~\% pour le meilleur modèle (MLP) et de 18~\% pour HistGB. Une assurée de 60 ans ne toucherait alors sa première rente qu'à 101 ans. La prime dépend de probabilités de survie très faibles, qui changent vite d'un âge à l'autre, et le jeu d'entraînement contient peu de contrats de ce type. C'est aussi là que les modèles sont le plus utiles, puisque la formule sans mortalité se trompe de 76~\%.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{exemples}
+\caption{Réserves de deux contrats ($m = 10$, $n = 20$, $A = 1\,000$\euro, $i = 1{,}5$~\%), entraînement avec $N = 200$ et la graine 42.}
+\label{fig:exemples}
+\end{figure}
+
+La figure~\ref{fig:exemples} montre la forme des erreurs sur les réserves. KNN s'écarte nettement du calcul exact, surtout à 60 ans, car il moyenne des contrats dont les durées ne sont pas les mêmes. HistGB suit bien la courbe à 40 ans, avec de petites marches. À 60 ans l'écart se voit davantage.
+
+Il y a enfin le sens de l'erreur. Un prix trop bas fait perdre de l'argent à l'assureur. Sur la prime annuelle, Random Forest se place sous le prix exact dans 81~\% des cas et KNN dans 64~\% des cas, alors que HistGB est proche de l'équilibre (53~\%).
+
+\subsection{Modèle conseillé}
+
+Nous conseillons HistGB en mode Actuariel, et c'est le modèle affiché par défaut. Il a environ 2~\% d'erreur médiane sur les primes, un $R^2$ de 0,98 sur les réserves et pas de tendance nette à sous-tarifer.
+
+KNN a la plus petite erreur médiane sur les primes, environ 1~\%. Les contrats du sujet sont tirés dans des listes courtes, et il retrouve souvent un contrat presque identique dans ses données. Il sous-tarife en revanche plus souvent et c'est le moins bon sur les réserves. MLP a le meilleur $R^2$ sur les réserves (0,991) et reste un bon second choix.
+
+\subsection{Limites}
+
+Les primes sont des primes pures, sans frais ni marge. TGF05 est une table de femmes, il faudrait TGH05 pour un homme. Les modèles ont appris sur les valeurs du sujet et rien ne garantit leur résultat pour un taux de 4~\% ou un âge de 70 ans, alors que le calcul actuariel reste exact. Leurs réserves ne vérifient pas non plus exactement $V(0) = 0$ ni la relation de Fouret.
+
+\section{Logiciel et guide utilisateur}\label{sec:guide}
+
+\subsection{Lancer le logiciel}
+
+Sous Windows, il suffit de double-cliquer sur \texttt{ActuarAI.exe}. Python n'a pas besoin d'être installé. Un écran de chargement s'affiche pendant l'ouverture, qui a pris entre 10 et 30 secondes sur notre ordinateur de test. Windows peut afficher un avertissement parce que le programme n'est pas signé. Il faut alors cliquer sur « Informations complémentaires », puis sur « Exécuter quand même ».
+
+Des versions Mac (puces M1 et suivantes) et Linux se téléchargent dans la partie \emph{Releases} de notre dépôt GitHub, \url{https://github.com/AmielMetier/ActuarAI}. Le fichier \texttt{README.md} indique comment les ouvrir. Les estimations des modèles à arbres, surtout HistGB, peuvent changer légèrement d'un système à l'autre : une différence d'arrondi sur la dernière décimale suffit à déplacer un seuil dans un arbre. Pour le contrat affiché à l'ouverture, la réserve de HistGB à $t = 5$ vaut 8\,566\euro{} sous Windows et 8\,705\euro{} sur Mac. Le calcul actuariel donne partout le même résultat.
+
+Pour lancer le code source avec Python :
+\begin{verbatim}
+pip install -r requirements.txt
+python app.py
+\end{verbatim}
+Le fichier \texttt{build\_exe.bat} reconstruit l'exécutable dans le dossier \texttt{dist}.
+
+\subsection{Faire un calcul}
+
+À la première ouverture, une petite fenêtre résume les étapes. Les modèles s'entraînent tout seuls au démarrage.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{gui_prix}
+\caption{Onglet « Primes et réserves ».}
+\label{fig:gui}
+\end{figure}
+
+\begin{enumerate}
+\item Dans le cadre « Données et modèles », choisir le nombre de contrats $N$ (1 à 200) et la graine aléatoire. La même graine redonne les mêmes contrats. Choisir le mode Actuariel ou Normal, activer si besoin l'optimisation par validation croisée, puis cliquer sur « Générer et entraîner ». La barre indique le modèle en cours.
+\item Dans le cadre « Contrat », remplir l'âge, les durées, le taux, la rente, la date $t$ de la réserve et la génération, puis cliquer sur « Calculer ». La génération se remplit à partir de l'âge et reste modifiable. Si une valeur est impossible, un message l'explique.
+\item Lire les résultats à droite. Les trois cartes donnent la prime unique, la prime annuelle et la réserve, avec l'écart du modèle choisi en euros et en pourcentage. Le tableau montre les cinq modèles ensemble, et le graphique leurs réserves sur toute la durée du contrat.
+\end{enumerate}
+
+On peut changer de contrat autant de fois qu'on veut sans relancer l'entraînement.
+
+\subsection{Les autres onglets}
+
+« Détail du calcul » reprend le calcul actuariel année par année (survie, actualisation, primes, rentes et réserve) et permet de le vérifier à la main.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{gui_detail}
+\caption{Onglet « Détail du calcul » pour l'exemple de la section~\ref{sec:exemple}.}
+\end{figure}
+
+« Scores des modèles » donne les réglages utilisés et les scores de chaque modèle, pour les deux primes et pour les réserves. La colonne « Sous-tarif » est la part des prédictions inférieures au montant exact. Avec moins de 5 contrats, il n'y a pas de jeu de test, donc pas de score.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{gui_scores}
+\caption{Onglet « Scores des modèles ».}
+\end{figure}
+
+« Jeu de données » affiche les contrats tirés et leurs primes. « Guide » rappelle dans le logiciel le sens des paramètres, les formules et les scores.
+
+\subsection{Organisation du code}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{ll}
+\toprule
+Fichier & Contenu \\
+\midrule
+\texttt{actuariat.py} & table TGF05, primes, réserves, tirage des contrats \\
+\texttt{ml\_models.py} & préparation des données, entraînement, réglage et scores \\
+\texttt{app.py}, \texttt{style.py}, \texttt{guide.py} & interface \\
+\texttt{etude.py} & étude des modèles présentée dans ce rapport \\
+\texttt{rapport/figures\_rapport.py} & figures du rapport \\
+\texttt{tests/test\_actuariat.py} & 19 tests automatiques \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Les tests comparent notamment les réserves à la relation de Fouret, la prime annuelle à la prime unique quand $m = 1$, et quelques valeurs lues dans la table officielle. Ils entraînent aussi les modèles sur plusieurs tailles de jeu, pour vérifier que rien ne plante quand $N$ est petit.
+
+\section{Usage de l'IA et valeur ajoutée}\label{sec:ia}
+
+\subsection{Ce que nous avons fait avec l'IA}
+
+Nous avons utilisé deux assistants, Gemini et Claude, et la part de l'IA dans ce projet est importante. Gemini a écrit une première version du code et plusieurs ajouts. Claude a relu, corrigé et simplifié ce code, modifié l'étude des modèles et préparé une première version de ce rapport.
+
+L'aspect visuel du logiciel a été fait par IA : les couleurs, la mise en page, l'icône, l'écran de démarrage et les barres de chargement. L'onglet Guide a aussi été rédigé avec son aide.
+
+Nous avons pris l'habitude de faire relire le travail d'un assistant par l'autre. Cela a permis de trouver des erreurs qu'une seule relecture aurait laissé passer.
+
+\subsection{Erreurs rencontrées}
+
+Le code généré fonctionnait souvent du premier coup, ce qui rendait les erreurs plus difficiles à voir. En voici quelques-unes.
+\begin{itemize}
+\item La première préparation des données laissait 18,9~\% d'erreur médiane à KNN sur la prime unique. En divisant par la prime sans mortalité, on descend à environ 1~\%.
+\item Le compteur du jeu de test affichait un contrat de moins que la réalité pour certaines tailles, à cause d'un arrondi dans le mauvais sens.
+\item L'IA justifiait la condition $m \le m'+n$ en disant qu'elle évite les réserves négatives. C'est faux quand $m' = 0$ et $m = n$, comme on l'a vu en section~\ref{sec:actuariel}.
+\item Certaines réserves nulles s'affichaient « -0,00\euro{} ».
+\end{itemize}
+
+\subsection{Notre valeur ajoutée}
+
+\acompleter{à écrire par le groupe. Dire ce que chacun a fait, vérifié ou décidé, avec des exemples précis. Quelques pistes, à garder seulement si elles sont vraies : prime recalculée à la main ou sur Excel, choix entre les deux versions du logiciel, condition $m \le m'+n$, essais de l'exécutable sur d'autres ordinateurs, propositions de l'IA que vous avez refusées.}
+
+\section{Conclusion}
+
+Avec 200 contrats, un modèle peut retrouver les primes à environ 2~\% près, à condition de lui donner un problème déjà simplifié par le calcul financier. Pour ce produit, la formule reste préférable : elle est exacte, immédiate et facile à justifier. L'approche aurait plus d'intérêt pour un produit sans formule simple, par exemple avec une option de rachat, où chaque prix demanderait une longue simulation.
+
+La première chose à améliorer serait la précision sur les longs différés. On pourrait tirer plus souvent ces contrats, ou dépasser la limite de 200.
+
+\end{document}

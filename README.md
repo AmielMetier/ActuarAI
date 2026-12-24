@@ -11,12 +11,13 @@ pip install -r requirements.txt
 python app.py
 ```
 
-Pour créer l'exécutable Windows, lancer `build_exe.bat`. Le fichier `ActuarAI.exe` est créé dans le dossier `dist`.
+Sans Python, on peut télécharger l'application dans la partie [Releases](https://github.com/AmielMetier/ActuarAI/releases) du dépôt :
 
-Les versions Mac (puces M1 et suivantes) et Linux sont construites par GitHub et se téléchargent dans la partie Releases du dépôt.
-
-- Mac : ouvrir le `.dmg` et glisser ActuarAI dans Applications. À la première ouverture, macOS bloque l'application car elle n'est pas enregistrée chez Apple. Les étapes pour l'autoriser sont affichées dans la fenêtre du `.dmg`.
+- Windows : télécharger `ActuarAI.exe` et double-cliquer dessus. Si Windows affiche un avertissement, cliquer sur « Informations complémentaires », puis « Exécuter quand même ».
+- Mac (puces M1 et suivantes) : ouvrir le `.dmg` et glisser ActuarAI dans Applications. À la première ouverture, macOS bloque l'application car elle n'est pas enregistrée chez Apple. Les étapes pour l'autoriser sont affichées dans la fenêtre du `.dmg`.
 - Linux : `tar xzf ActuarAI_Linux.tar.gz`, puis `./ActuarAI`.
+
+Pour recréer l'exécutable Windows soi-même, lancer `build_exe.bat`. Le fichier est créé dans le dossier `dist`.
 
 ## Fichiers
 
