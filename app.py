@@ -157,7 +157,7 @@ class ActuarAIApp(tk.Tk):
         self.barre.grid(row=6, column=0, columnspan=2, sticky="ew", pady=(self.px(4), self.px(4)))
 
         ttk.Label(box_ml, textvariable=self.var_statut, style="Note.TLabel",
-                  wraplength=self.px(280)).grid(row=7, column=0, columnspan=2, sticky="w")
+                  wraplength=self.px(265)).grid(row=7, column=0, columnspan=2, sticky="w")
         self.boutons_entrainement = [spin_n, spin_seed, *rb_mode, *rb_cv, btn_train]
 
         box_c = carte(parent, self.px(12))

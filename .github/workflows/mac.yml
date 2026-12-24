@@ -28,8 +28,6 @@ jobs:
           ditto -c -k --keepParent dist/ActuarAI.app ActuarAI_Mac_M1.zip
       - name: Essai de l'application
         run: |
-          # taille d'ecran d'un MacBook Air, pour voir la fenetre entiere
-          brew install displayplacer && displayplacer "id:$(displayplacer list | grep -m1 'Persistent screen id' | awk '{print $4}') res:1440x900" || true
           open dist/ActuarAI.app
           sleep 60
           pgrep -x ActuarAI
