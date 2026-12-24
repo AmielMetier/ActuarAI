@@ -292,7 +292,7 @@ class ActuarAIApp(tk.Tk):
             c = carte(rangee, self._px(10))
             c.grid(row=0, column=j, sticky="nsew", padx=(0 if j == 0 else self._px(10), 0))
             rangee.columnconfigure(j, weight=1, uniform="res")
-            labels = [ttk.Label(c, style=s) for s in ("Note.TLabel", "Chiffre.TLabel", "Note.TLabel")]
+            labels = [ttk.Label(c, style=s) for s in ("Note.TLabel", "Chiffre.TLabel", "Note.TLabel", "Note.TLabel")]
             for lab in labels:
                 lab.pack(anchor="w")
             self.cartes_res.append(labels)
@@ -645,18 +645,18 @@ class ActuarAIApp(tk.Tk):
                 ("Prime annuelle", pa_act, preds["prime_annuelle"]),
                 (f"Réserve à t = {t}", vt_act, preds["reserve"]),
             ]
-            for (label, val_act, d_ml), (lab_nom, lab_val, lab_ml) in zip(lignes, self.cartes_res):
+            for (label, val_act, d_ml), (lab_nom, lab_val, lab_ml, lab_ecart) in zip(lignes, self.cartes_res):
                 if abs(val_act) < 1e-6:
                     val_act = 0.0
                 val_ref = d_ml[ref_model]
+                diff = val_ref - val_act
+                ecart_str = f"Écart : {nombre_fr(diff, signe=True)} €"
                 if val_act != 0:
-                    ecart = 100.0 * (val_ref - val_act) / abs(val_act)
-                    ecart_str = f"{nombre_fr(ecart, 1, signe=True)} %"
-                else:
-                    ecart_str = f"écart {nombre_fr(val_ref - val_act, signe=True)} €"
+                    ecart_str += f" ({nombre_fr(100.0 * diff / abs(val_act), 1, signe=True)} %)"
                 lab_nom.configure(text=label)
                 lab_val.configure(text=f"{nombre_fr(val_act)} €")
-                lab_ml.configure(text=f"{ref_model} : {nombre_fr(val_ref)} € ({ecart_str})")
+                lab_ml.configure(text=f"{ref_model} : {nombre_fr(val_ref)} €")
+                lab_ecart.configure(text=ecart_str)
                 self._ajouter_ligne(
                     self.tree_res,
                     (label, nombre_fr(val_act), *[nombre_fr(d_ml[nom]) for nom in MODEL_NAMES]),
