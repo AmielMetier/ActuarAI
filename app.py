@@ -61,6 +61,8 @@ TITRES_CIBLES = {
 
 
 def nombre_fr(val, dec=2, signe=False):
+    if round(val, dec) == 0:
+        val = 0.0  # evite d'afficher -0,00
     txt = f"{val:{'+' if signe else ''},.{dec}f}"
     return txt.replace(",", "\u202f").replace(".", ",")
 
@@ -697,7 +699,7 @@ class ActuarAIApp(tk.Tk):
             self._ajouter_ligne(self.tree_detail, (
                 q["k"], q["age"], nombre_fr(q["lx"], 0), nombre_fr(q["survie"], 4), nombre_fr(q["vk"], 4),
                 nombre_fr(q["prime"]), nombre_fr(q["rente"]), nombre_fr(q["va_prime"]),
-                nombre_fr(q["va_rente"]), nombre_fr(0.0 if abs(q["reserve"]) < 0.005 else q["reserve"]),
+                nombre_fr(q["va_rente"]), nombre_fr(q["reserve"]),
             ))
         if t < len(lignes):
             ligne_t = self.tree_detail.get_children()[t]
