@@ -7,7 +7,7 @@ from tkinter import ttk
 from matplotlib.font_manager import FontProperties
 from matplotlib.mathtext import math_to_image
 
-from style import ACCENT_CLAIR, ACCENT_FONCE, BLEU_NUIT, CARTE, POLICE, TEXTE
+from style import ACCENT_CLAIR, ACCENT_FONCE, BLEU_NUIT, CARTE, POLICE, SUR_MAC, TEXTE, gras
 
 # Chaque section est une liste de blocs :
 # "p" paragraphe, "h" sous-titre, "f" formule, "d" (terme, definition)
@@ -134,7 +134,8 @@ def image_formule(formule, k, taille=12):
 
 
 def fichier_accueil():
-    return Path(os.environ.get("APPDATA", Path.home())) / "ActuarAI" / "accueil_vu.txt"
+    dossier = Path.home() / "Library" / "Application Support" if SUR_MAC else Path.home()
+    return Path(os.environ.get("APPDATA", dossier)) / "ActuarAI" / "accueil_vu.txt"
 
 
 def premier_lancement():
@@ -158,7 +159,7 @@ def fenetre_accueil(app, k, ouvrir_guide):
     fen.resizable(False, False)
     fen.transient(app)
 
-    ttk.Label(fen, text="Bienvenue dans ActuarAI", font=(POLICE + " Semibold", 16),
+    ttk.Label(fen, text="Bienvenue dans ActuarAI", font=gras(16),
               foreground=BLEU_NUIT).pack(anchor="w")
     ttk.Label(fen, text="Calcul du prix et des réserves d'une rente viagère.",
               style="Note.TLabel").pack(anchor="w", pady=(0, px(12)))
@@ -172,7 +173,7 @@ def fenetre_accueil(app, k, ouvrir_guide):
         ligne = ttk.Frame(fen)
         ligne.pack(fill=tk.X, pady=px(4))
         tk.Label(ligne, text=str(num), width=3, bg=ACCENT_CLAIR, fg=ACCENT_FONCE,
-                 font=(POLICE + " Semibold", 10)).pack(side=tk.LEFT, anchor="n")
+                 font=gras(10)).pack(side=tk.LEFT, anchor="n")
         ttk.Label(ligne, text=texte, wraplength=px(380)).pack(side=tk.LEFT, padx=(px(10), 0))
 
     def aller_au_guide():
@@ -221,11 +222,11 @@ class Guide(ttk.Frame):
 
         px = lambda v: int(round(v * k))
         t = self.texte
-        t.tag_configure("titre", font=(POLICE + " Semibold", 16), foreground=BLEU_NUIT, spacing3=px(8))
-        t.tag_configure("h", font=(POLICE + " Semibold", 11), foreground=ACCENT_FONCE, spacing1=px(12), spacing3=px(4))
+        t.tag_configure("titre", font=gras(16), foreground=BLEU_NUIT, spacing3=px(8))
+        t.tag_configure("h", font=gras(11), foreground=ACCENT_FONCE, spacing1=px(12), spacing3=px(4))
         t.tag_configure("p", spacing2=px(3), spacing3=px(7), rmargin=px(20))
         t.tag_configure("d", spacing2=px(3), spacing3=px(6), lmargin2=px(170), rmargin=px(20), tabs=(px(170),))
-        t.tag_configure("terme", font=(POLICE + " Semibold", 10))
+        t.tag_configure("terme", font=gras(10))
         t.tag_configure("f", lmargin1=px(24), spacing1=px(4), spacing3=px(10))
         ttk.Button(menu, text="Revoir l'accueil", style="Secondaire.TButton",
                    command=lambda: fenetre_accueil(self.winfo_toplevel(), k, self.debut)).pack(

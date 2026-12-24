@@ -16,7 +16,8 @@ ACCENT = "#1f6f8b"
 ACCENT_FONCE = "#175669"
 ACCENT_CLAIR = "#e1eff3"
 ALERTE = "#8a4b00"
-POLICE = "Segoe UI"
+SUR_MAC = sys.platform == "darwin"
+POLICE = "Helvetica Neue" if SUR_MAC else "Segoe UI"
 
 COULEURS_MODELES = {
     "KNN": "#f47230",
@@ -25,6 +26,13 @@ COULEURS_MODELES = {
     "HistGB": "#257de0",
     "MLP": "#ee7fac",
 }
+
+
+def gras(taille):
+    # Segoe UI a une variante demi-grasse, sur Mac on prend le gras normal
+    if SUR_MAC:
+        return (POLICE, taille, "bold")
+    return (POLICE + " Semibold", taille)
 
 
 def activer_haute_resolution():
@@ -43,6 +51,9 @@ def chemin_icone():
 
 def appliquer_style(root):
     """Applique le theme et renvoie le facteur d'echelle de l'ecran."""
+    if SUR_MAC:
+        # un Mac compte 72 points par pouce, sans ca tout serait plus petit que sous Windows
+        root.tk.call("tk", "scaling", 96 / 72)
     k = root.winfo_fpixels("1i") / 96
     px = lambda v: int(round(v * k))
 
@@ -58,10 +69,10 @@ def appliquer_style(root):
     st.configure(".", background=CARTE, foreground=TEXTE, font=(POLICE, 10), bordercolor=BORD,
                  lightcolor=CARTE, darkcolor=CARTE, troughcolor=FOND, focuscolor=ACCENT)
 
-    st.configure("Titre.TLabel", font=(POLICE + " Semibold", 11), foreground=BLEU_NUIT)
+    st.configure("Titre.TLabel", font=gras(11), foreground=BLEU_NUIT)
     st.configure("Note.TLabel", font=(POLICE, 9), foreground=TEXTE_2)
     st.configure("Alerte.TLabel", font=(POLICE, 9), foreground=ALERTE)
-    st.configure("Chiffre.TLabel", font=(POLICE + " Semibold", 18), foreground=BLEU_NUIT)
+    st.configure("Chiffre.TLabel", font=gras(18), foreground=BLEU_NUIT)
 
     for nom in ("TCombobox", "TSpinbox"):
         st.configure(nom, fieldbackground=CARTE, background=CARTE, arrowcolor=TEXTE_2,
@@ -72,7 +83,7 @@ def appliquer_style(root):
                background=[("active", ACCENT_CLAIR)])
 
     st.configure("TButton", background=ACCENT, foreground="white", bordercolor=ACCENT,
-                 lightcolor=ACCENT, darkcolor=ACCENT, font=(POLICE + " Semibold", 10),
+                 lightcolor=ACCENT, darkcolor=ACCENT, font=gras(10),
                  padding=(px(10), px(6)))
     etats = [("disabled", "#a9b8c2"), ("active", ACCENT_FONCE)]
     st.map("TButton", background=etats, bordercolor=etats, lightcolor=etats, darkcolor=etats,
@@ -105,13 +116,13 @@ def appliquer_style(root):
            background=[("selected", CARTE), ("active", ACCENT_CLAIR)],
            foreground=[("selected", ACCENT_FONCE)],
            lightcolor=[("selected", CARTE)], bordercolor=[("selected", BORD)],
-           font=[("selected", (POLICE + " Semibold", 10))],
+           font=[("selected", gras(10))],
            padding=[("selected", (px(16), px(7)))], expand=[("selected", (0, 0, 0, 0))])
 
     st.configure("Treeview", background=CARTE, fieldbackground=CARTE, rowheight=px(27), borderwidth=0)
     st.map("Treeview", background=[("selected", ACCENT_CLAIR)], foreground=[("selected", TEXTE)])
     st.configure("Treeview.Heading", background=FOND, foreground=TEXTE_2, relief="flat",
-                 font=(POLICE + " Semibold", 9), padding=(px(7), px(5)))
+                 font=gras(9), padding=(px(7), px(5)))
     st.configure("Treeview.Cell", padding=(px(8), 0))
     st.map("Treeview.Heading", background=[("active", FOND)])
 

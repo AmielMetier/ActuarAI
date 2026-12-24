@@ -13,6 +13,8 @@ python app.py
 
 Pour créer l'exécutable Windows, lancer `build_exe.bat`. Le fichier `ActuarAI.exe` est créé dans le dossier `dist`.
 
+La version Mac (puces M1 et suivantes) est construite par GitHub avec `ActuarAI_mac.spec` et se télécharge dans la partie Releases du dépôt. Comme l'application n'est pas signée, il faut taper `xattr -cr ActuarAI.app` dans le Terminal avant de l'ouvrir.
+
 ## Fichiers
 
 - `actuariat.py` : table TGF05, primes, réserves et tirage des contrats

@@ -16,7 +16,7 @@ from ml_models import (
 )
 from style import (
     ACCENT, ACCENT_CLAIR, BLEU_NUIT, COULEURS_MODELES, FOND, POLICE, TEXTE, TEXTE_2,
-    activer_haute_resolution, appliquer_style, carte, chemin_icone,
+    activer_haute_resolution, appliquer_style, carte, chemin_icone, gras,
 )
 
 AUTEURS = "Amiel Metier, Tahitoa Senis, Nicolas Muratore, Lucas Diguet, Gabriel Ferré"
@@ -93,7 +93,7 @@ class ActuarAIApp(tk.Tk):
         bandeau = tk.Frame(self, bg=BLEU_NUIT, padx=self.px(16), pady=self.px(8))
         bandeau.pack(fill=tk.X)
         tk.Label(bandeau, text="ActuarAI", bg=BLEU_NUIT, fg="white",
-                 font=(POLICE + " Semibold", 15)).pack(side=tk.LEFT)
+                 font=gras(15)).pack(side=tk.LEFT)
         tk.Label(bandeau, text="Rente viagère temporaire différée, table TGF05", bg=BLEU_NUIT,
                  fg="#c5d5e0", font=(POLICE, 10)).pack(side=tk.LEFT, padx=self.px(14), pady=(self.px(4), 0))
 
