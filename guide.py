@@ -133,13 +133,13 @@ def image_formule(formule, k, taille=12):
     return tk.PhotoImage(data=buf.getvalue())
 
 
-def _fichier_accueil():
+def fichier_accueil():
     return Path(os.environ.get("APPDATA", Path.home())) / "ActuarAI" / "accueil_vu.txt"
 
 
 def premier_lancement():
     """Vrai une seule fois : un petit fichier garde la trace du premier lancement."""
-    fichier = _fichier_accueil()
+    fichier = fichier_accueil()
     if fichier.exists():
         return False
     try:

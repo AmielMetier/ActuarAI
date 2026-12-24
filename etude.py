@@ -7,30 +7,19 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import mean_absolute_error, r2_score
 
-from actuariat import (
-    charger_tgf05,
-    courbe_reserves,
-    generer_dataset,
-    get_lx,
-    reserve,
-)
+from actuariat import charger_tgf05, courbe_reserves, generer_dataset, get_lx
 from ml_models import (
-    MODE_LABELS,
-    MODEL_NAMES,
-    _ajouter_features_actuarielles,
-    entrainer_modeles,
-    evaluer_sur_contrats,
+    CIBLES, MODE_LABELS, MODEL_NAMES, ajouter_variables, entrainer_modeles, evaluer_sur_contrats,
     predire_courbe_reserves,
 )
 
 OUT_DIR = Path(__file__).resolve().parent / "etude_resultats"
 SEEDS = [0, 1, 2, 3, 4]
 SIZES_LC = [10, 20, 30, 50, 75, 100, 150, 200]
-CIBLES = ["prime_unique", "prime_annuelle", "reserve"]
 CIBLE_TITRES = {
     "prime_unique": "Prime unique",
     "prime_annuelle": "Prime annuelle",
-    "reserve": "Reserves V(t)",
+    "reserve": "Réserves V(t)",
 }
 
 
@@ -53,8 +42,8 @@ def etude_dataset(table):
 
     vc_m = df_c["m"].value_counts().sort_index()
     axes[1, 0].bar(vc_m.index.astype(str), vc_m.values, color="#ff7f0e")
-    axes[1, 0].set_title("Frequence de m (sous contrainte m <= m' + n)")
-    axes[1, 0].set_xlabel("Duree des primes m")
+    axes[1, 0].set_title("Fréquence de m (sous contrainte m <= m' + n)")
+    axes[1, 0].set_xlabel("Durée des primes m")
     axes[1, 0].set_ylabel("Nombre de contrats")
 
     corr = df_c[cols_stats].corr()
@@ -63,7 +52,7 @@ def etude_dataset(table):
     axes[1, 1].set_yticks(range(len(cols_stats)))
     axes[1, 1].set_xticklabels(cols_stats, rotation=45, ha="right", fontsize=8)
     axes[1, 1].set_yticklabels(cols_stats, fontsize=8)
-    axes[1, 1].set_title("Matrice de correlation")
+    axes[1, 1].set_title("Matrice de corrélation")
     fig.colorbar(im, ax=axes[1, 1], fraction=0.046)
 
     fig.tight_layout()
@@ -76,9 +65,9 @@ def etude_dataset(table):
     for gen, col in [(1950, "#1f77b4"), (1975, "#ff7f0e"), (2005, "#2ca02c")]:
         l50 = get_lx(table, 50, gen)
         survie = [get_lx(table, a, gen) / l50 for a in ages]
-        ax.plot(ages, survie, linewidth=2.0, label=f"Generation {gen}", color=col)
-    ax.set_title("Probabilite de survie TGF05 a partir de 50 ans")
-    ax.set_xlabel("Age")
+        ax.plot(ages, survie, linewidth=2.0, label=f"Génération {gen}", color=col)
+    ax.set_title("Probabilité de survie TGF05 à partir de 50 ans")
+    ax.set_xlabel("Âge")
     ax.set_ylabel("t_p_50")
     ax.grid(True, alpha=0.3)
     ax.legend()
@@ -131,7 +120,7 @@ def comparer_modes(table, df_c_ext, df_r_ext):
         ax.barh(y_pos - bar_h / 2, s_naif["r2"], height=bar_h, label="Normal (brut)", color="#d62728", alpha=0.85)
         ax.barh(y_pos + bar_h / 2, s_act["r2"], height=bar_h, label="Actuariel", color="#1f77b4", alpha=0.9)
         ax.set_title(CIBLE_TITRES[cible])
-        ax.set_xlabel("R2 median (test externe)")
+        ax.set_xlabel("R² médian (test externe)")
         min_x = min(0.0, float(s_naif["r2"].min()) - 0.1)
         ax.set_xlim(min_x, 1.05)
         ax.axvline(0.0, color="gray", linewidth=0.8)
@@ -139,7 +128,7 @@ def comparer_modes(table, df_c_ext, df_r_ext):
         ax.set_yticks(y_pos)
         ax.set_yticklabels(MODEL_NAMES)
     axes[0].legend(loc="lower left", fontsize=8)
-    fig.suptitle("Normal (brut) vs Actuariel - N=200, mediane sur 5 tirages (test: 500 contrats)")
+    fig.suptitle("Normal (brut) vs Actuariel - N=200, médiane sur 5 tirages (test: 500 contrats)")
     fig.tight_layout()
     fig.savefig(OUT_DIR / "fig3_naif_vs_actuariel.png", dpi=150)
     plt.close(fig)
@@ -149,7 +138,7 @@ def comparer_modes(table, df_c_ext, df_r_ext):
 def etude_reference_sans_mortalite(table, df_c_ext, df_r_ext):
     print("3/6 Reference financiere sans mortalite vs ML (global vs age >= 80)...")
     df_c, df_r = generer_dataset(table, N=200, seed=42)
-    work = _ajouter_features_actuarielles(df_r_ext, avec_t=True)
+    work = ajouter_variables(df_r_ext, avec_t=True)
     y_true = df_r_ext["reserve"].to_numpy(dtype=float)
     v_cert = (work["reserve_certaine"] * work["A"]).to_numpy(dtype=float)
     mask_80 = (work["age_t"].to_numpy(dtype=float) >= 80.0)
@@ -228,10 +217,10 @@ def etude_cv(table, df_c_ext, df_r_ext):
         ax.plot([0, lim], [0, lim], "k--", linewidth=1.0)
         ax.set_title(CIBLE_TITRES[cible])
         ax.set_xlabel("Exact TGF05 (EUR)")
-        ax.set_ylabel("Predit HistGB (EUR)")
+        ax.set_ylabel("Prédit HistGB (EUR)")
         ax.grid(True, alpha=0.3)
     axes[0].legend(fontsize=8)
-    fig.suptitle("Predictions HistGB (optimise par CV, N=200) vs Exact TGF05 (500 contrats externes)")
+    fig.suptitle("Prédictions HistGB (optimisé par CV, N=200) vs Exact TGF05 (500 contrats externes)")
     fig.tight_layout()
     fig.savefig(OUT_DIR / "fig4_pred_vs_exact.png", dpi=150)
     plt.close(fig)
@@ -281,9 +270,9 @@ def etude_learning_curves(table, df_c_ext, df_r_ext):
         ax.set_ylim(-0.2, 1.05)
         ax.axhline(0.0, color="gray", linewidth=0.7)
         ax.grid(True, alpha=0.3)
-    axes[0].set_ylabel("R2 median (test externe)")
+    axes[0].set_ylabel("R² médian (test externe)")
     axes[0].legend(fontsize=7, loc="lower right", ncol=2)
-    fig.suptitle("Courbes d'apprentissage (Actuariel trait plein vs Normal pointilles, 5 seeds)")
+    fig.suptitle("Courbes d'apprentissage (Actuariel trait plein vs Normal pointillés, 5 seeds)")
     fig.tight_layout()
     fig.savefig(OUT_DIR / "fig5_learning_curves.png", dpi=150)
     plt.close(fig)
@@ -298,7 +287,7 @@ def etude_courbes_reserves(table):
 
     cas = [
         ("Contrat standard (x=40, m=10, m'=10, n=20, i=1.5%)", 40, 10, 10, 20, 0.015, 1000.0, 1986),
-        ("Contrat age (x=60, m=10, m'=20, n=20, i=1.5%)", 60, 10, 20, 20, 0.015, 1000.0, 1966),
+        ("Contrat âgé (x=60, m=10, m'=20, n=20, i=1.5%)", 60, 10, 20, 20, 0.015, 1000.0, 1966),
     ]
     fig, axes = plt.subplots(1, 2, figsize=(12.5, 4.8))
     for ax, (titre, x, m, mp, n, i, A, gen) in zip(axes, cas):
@@ -308,17 +297,17 @@ def etude_courbes_reserves(table):
             "n": [n] * len(ts), "i": [i] * len(ts), "A": [A] * len(ts),
             "gen": [gen] * len(ts), "t": ts,
         })
-        vs_cert = (_ajouter_features_actuarielles(df_t, avec_t=True)["reserve_certaine"] * A).to_numpy(float)
+        vs_cert = (ajouter_variables(df_t, avec_t=True)["reserve_certaine"] * A).to_numpy(float)
         vs_naif = predire_courbe_reserves(b_naif, "HistGB", x, m, n, i, A, mp, gen, ts)
         vs_act = predire_courbe_reserves(b_act, "HistGB", x, m, n, i, A, mp, gen, ts)
 
         ax.plot(ts, vs_exact, color="black", linewidth=2.2, label="Actuariel exact (TGF05)")
-        ax.plot(ts, vs_cert, color="gray", linestyle=":", linewidth=1.6, label="Sans mortalite")
+        ax.plot(ts, vs_cert, color="gray", linestyle=":", linewidth=1.6, label="Sans mortalité")
         ax.plot(ts, vs_naif, color="#d62728", linestyle="--", linewidth=1.6, label="HistGB Normal (brut)")
         ax.plot(ts, vs_act, color="#1f77b4", linestyle="-.", linewidth=1.8, label="HistGB Actuariel")
         ax.set_title(titre)
-        ax.set_xlabel("Annee t")
-        ax.set_ylabel("Reserve V(t) (EUR)")
+        ax.set_xlabel("Année t")
+        ax.set_ylabel("Réserve V(t) (EUR)")
         ax.grid(True, alpha=0.3)
         ax.legend(fontsize=8)
 
@@ -340,7 +329,7 @@ def main():
     etude_learning_curves(table, df_c_ext, df_r_ext)
     etude_courbes_reserves(table)
 
-    print("\n=== Resume Normal vs Actuariel (N=200, R2 median) ===")
+    print("\n=== Resume Normal vs Actuariel (N=200, R² médian) ===")
     piv = comp[comp["N"] == 200].pivot(index=["cible", "modele"], columns="mode", values="r2")
     print(piv.round(4).to_string())
 

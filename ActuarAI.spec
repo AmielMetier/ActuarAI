@@ -1,23 +1,5 @@
 # Build : pyinstaller --clean --noconfirm ActuarAI.spec
 from PyInstaller.building import splash_templates
-from PyInstaller.utils.win32.versioninfo import (
-    FixedFileInfo, StringFileInfo, StringStruct, StringTable, VarFileInfo, VarStruct, VSVersionInfo,
-)
-
-# informations visibles dans les proprietes du fichier sous Windows
-infos = VSVersionInfo(
-    ffi=FixedFileInfo(filevers=(1, 0, 0, 0), prodvers=(1, 0, 0, 0)),
-    kids=[
-        StringFileInfo([StringTable("040C04B0", [
-            StringStruct("CompanyName", "Projet IMAFA, Polytech Nice Sophia"),
-            StringStruct("FileDescription", "ActuarAI, tarification d'une rente viagère"),
-            StringStruct("FileVersion", "1.0"),
-            StringStruct("ProductName", "ActuarAI"),
-            StringStruct("ProductVersion", "1.0"),
-        ])]),
-        VarFileInfo([VarStruct("Translation", [0x040C, 1200])]),
-    ],
-)
 
 # barre qui defile sur l'ecran de demarrage pendant l'ouverture de l'executable
 splash_templates.pack_widgets += """
@@ -54,7 +36,6 @@ exe = EXE(
     a.datas,
     name="ActuarAI",
     icon="data/icone.ico",
-    version=infos,
     console=False,
     upx=False,
 )

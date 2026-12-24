@@ -14,144 +14,104 @@ A_VALS = [50, 100, 200, 400, 800, 1000, 2000]
 ANNEE_MIN = 1996
 ANNEE_MAX = 2025
 
-_TGF05_CACHE = {}
 
-
-def _tgf05_path():
-    # Compatible execution normale et executable PyInstaller
-    base = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
-    return base / "data" / "TGH-TGF-05.xlsx"
-
-
-def charger_tgf05(path=None):
-    target = Path(path) if path is not None else _tgf05_path()
-    path_str = str(target.resolve())
-    if path_str in _TGF05_CACHE:
-        return _TGF05_CACHE[path_str]
-
-    df = pd.read_excel(path_str, sheet_name="TGF", header=1).set_index("Age")
+def charger_tgf05():
+    # dans l'executable, PyInstaller place les donnees dans le dossier sys._MEIPASS
+    dossier = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+    df = pd.read_excel(dossier / "data" / "TGH-TGF-05.xlsx", sheet_name="TGF", header=1).set_index("Age")
     df.columns = [int(c) for c in df.columns]
-    df.index = df.index.astype(int)
-    _TGF05_CACHE[path_str] = df
     return df
 
 
 def get_generation(x, annee_ref=2026):
     # Plafonnement a 2005 car la table TGF05 ne couvre que 1900-2005
-    return min(int(annee_ref) - int(x), 2005)
+    return min(annee_ref - x, 2005)
 
 
 def get_lx(table, age, gen):
-    age = int(age)
-    gen = int(gen)
-    if age < 0 or age > 121 or gen not in table.columns:
+    if age > 121:
         return 0.0
     return float(table.loc[age, gen])
 
 
 def verifier_contrat(table, x, m, n, i, A, m_prime, gen):
     if m < 1 or n < 1:
-        raise ValueError("m et n doivent etre au moins egaux a 1.")
+        raise ValueError("m et n doivent être au moins égaux à 1.")
     if m_prime < 0:
-        raise ValueError("m' doit etre positif ou nul.")
+        raise ValueError("m' doit être positif ou nul.")
     if m > m_prime + n:
-        raise ValueError("m doit etre inferieur ou egal a m' + n (primes avant la fin de la rente).")
+        raise ValueError("m doit être inférieur ou égal à m' + n (primes avant la fin de la rente).")
     if A <= 0:
-        raise ValueError("Le montant de la rente A doit etre strictement positif.")
+        raise ValueError("Le montant de la rente A doit être strictement positif.")
     if i < 0:
-        raise ValueError("Le taux technique i ne peut pas etre negatif.")
-    if int(gen) not in table.columns:
-        raise ValueError(f"La generation doit etre comprise entre {table.columns.min()} et {table.columns.max()}.")
+        raise ValueError("Le taux technique i ne peut pas être négatif.")
+    if gen not in table.columns:
+        raise ValueError(f"La génération doit être comprise entre {table.columns.min()} et {table.columns.max()}.")
     if get_lx(table, x, gen) <= 0:
-        col = table[int(gen)]
-        age_min = int(col[col > 0].index[0])
-        raise ValueError(f"Pour la generation {int(gen)}, TGF05 commence a {age_min} ans (x={int(x)} impossible).")
+        age_min = table.index[table[gen] > 0][0]
+        raise ValueError(f"Pour la génération {gen}, TGF05 commence à {age_min} ans (x={x} impossible).")
 
+
+# Les fonctions suivantes supposent un contrat valide (voir verifier_contrat)
 
 def prime_unique(table, x, n, i, A, m_prime, gen):
-    if n < 1 or m_prime < 0 or A <= 0 or i < 0:
-        raise ValueError("Parametres invalides pour le calcul de la prime unique.")
     lx = get_lx(table, x, gen)
-    if lx <= 0:
-        raise ValueError(f"l_x nul pour age={x}, generation={gen}")
-
-    v = 1.0 / (1.0 + i)
-    somme = 0.0
+    v = 1 / (1 + i)
+    somme = 0
     for k in range(m_prime + 1, m_prime + n + 1):
-        somme += (v ** k) * (get_lx(table, x + k, gen) / lx)
-    return float(A * somme)
+        somme += v ** k * (get_lx(table, x + k, gen) / lx)
+    return A * somme
 
 
 def facteur_primes(table, x, m, i, gen):
+    # valeur de m primes de 1 euro payees en debut d'annee
     lx = get_lx(table, x, gen)
-    if lx <= 0:
-        raise ValueError(f"l_x nul pour age={x}, generation={gen}")
-
-    v = 1.0 / (1.0 + i)
-    somme = 0.0
-    for k in range(0, m):
-        somme += (v ** k) * (get_lx(table, x + k, gen) / lx)
-    return float(somme)
+    v = 1 / (1 + i)
+    somme = 0
+    for k in range(m):
+        somme += v ** k * (get_lx(table, x + k, gen) / lx)
+    return somme
 
 
 def prime_annuelle(table, x, m, n, i, A, m_prime, gen):
-    verifier_contrat(table, x, m, n, i, A, m_prime, gen)
-    pu = prime_unique(table, x, n, i, A, m_prime, gen)
-    fp = facteur_primes(table, x, m, i, gen)
-    if fp <= 0:
-        raise ValueError("Facteur de prime annuelle nul")
-    return float(pu / fp)
+    return prime_unique(table, x, n, i, A, m_prime, gen) / facteur_primes(table, x, m, i, gen)
 
 
 def reserve(table, x, m, n, i, A, m_prime, gen, t):
-    verifier_contrat(table, x, m, n, i, A, m_prime, gen)
-    t = int(t)
-    if t < 0:
-        raise ValueError("t doit etre positif ou nul.")
-
+    # methode prospective : rentes a venir moins primes a venir
     lxt = get_lx(table, x + t, gen)
-    if lxt <= 0:
+    if lxt == 0:
         return 0.0
+    v = 1 / (1 + i)
+    prime = prime_annuelle(table, x, m, n, i, A, m_prime, gen)
 
-    v = 1.0 / (1.0 + i)
-    pa = prime_annuelle(table, x, m, n, i, A, m_prime, gen)
-
-    vap_prestations = 0.0
-    for k in range(max(m_prime + 1, t + 1), m_prime + n + 1):
-        vap_prestations += A * (v ** (k - t)) * (get_lx(table, x + k, gen) / lxt)
-
-    vap_primes = 0.0
+    rentes = 0
+    for k in range(max(m_prime, t) + 1, m_prime + n + 1):
+        rentes += A * v ** (k - t) * (get_lx(table, x + k, gen) / lxt)
+    primes = 0
     for k in range(t, m):
-        vap_primes += pa * (v ** (k - t)) * (get_lx(table, x + k, gen) / lxt)
-
-    return float(vap_prestations - vap_primes)
+        primes += prime * v ** (k - t) * (get_lx(table, x + k, gen) / lxt)
+    return float(rentes - primes)
 
 
 def reserve_recurrence(table, x, m, n, i, A, m_prime, gen):
-    # Relation de recurrence de Fouret depuis V_0 = 0
-    verifier_contrat(table, x, m, n, i, A, m_prime, gen)
-    duree = m_prime + n
+    # relation de Fouret en partant de V(0) = 0, sert a verifier la methode prospective
     pa = prime_annuelle(table, x, m, n, i, A, m_prime, gen)
-    vs = [0.0] * (duree + 1)
-
-    for t in range(duree):
-        lxt = get_lx(table, x + t, gen)
-        lxt1 = get_lx(table, x + t + 1, gen)
-        if lxt <= 0 or lxt1 <= 0:
-            break
-        prime_t = pa if t < m else 0.0
-        rente_t1 = A if (m_prime + 1 <= t + 1 <= duree) else 0.0
-        pxt = lxt1 / lxt
-        vs[t + 1] = (vs[t] + prime_t) * (1.0 + i) / pxt - rente_t1
+    vs = [0.0]
+    for t in range(m_prime + n):
+        if get_lx(table, x + t + 1, gen) == 0:
+            vs.append(0.0)  # fin de la table, plus aucune survivante
+            continue
+        p = get_lx(table, x + t + 1, gen) / get_lx(table, x + t, gen)
+        prime = pa if t < m else 0
+        rente = A if t + 1 > m_prime else 0
+        vs.append((vs[t] + prime) * (1 + i) / p - rente)
     return vs
 
 
 def courbe_reserves(table, x, m, n, i, A, m_prime, gen):
-    verifier_contrat(table, x, m, n, i, A, m_prime, gen)
-    duree = m_prime + n
-    ts = list(range(0, duree + 1))
-    vs = [reserve(table, x, m, n, i, A, m_prime, gen, t) for t in ts]
-    return ts, vs
+    ts = list(range(m_prime + n + 1))
+    return ts, [reserve(table, x, m, n, i, A, m_prime, gen, t) for t in ts]
 
 
 def detail_calcul(table, x, m, n, i, A, m_prime, gen):
@@ -159,10 +119,10 @@ def detail_calcul(table, x, m, n, i, A, m_prime, gen):
     pa = prime_annuelle(table, x, m, n, i, A, m_prime, gen)
     lx = get_lx(table, x, gen)
     lignes = []
-    for k in range(0, m_prime + n + 1):
+    for k in range(m_prime + n + 1):
         lxk = get_lx(table, x + k, gen)
         survie = lxk / lx
-        vk = (1.0 + i) ** (-k)
+        vk = (1 + i) ** (-k)
         prime = pa if k < m else 0.0
         rente = A if k > m_prime else 0.0
         lignes.append({
@@ -180,68 +140,37 @@ def detail_calcul(table, x, m, n, i, A, m_prime, gen):
     return lignes
 
 
-def _echantillon_dates(duree, nb_points=8):
-    if duree <= nb_points - 1:
-        return list(range(0, duree + 1))
-    dates = np.linspace(0, duree, nb_points)
-    return sorted({int(round(d)) for d in dates})
+def dates_reserves(m, m_prime, n):
+    # 8 dates reparties sur le contrat, plus la fin du differe et la fin des primes
+    dates = {round(d) for d in np.linspace(0, m_prime + n, 8)}
+    return sorted(dates | {m_prime, m})
 
 
 def generer_dataset(table, N, seed=42):
     rng = np.random.default_rng(seed)
     contrats = []
-    reserves_rows = []
+    reserves = []
     deja_tires = set()
 
-    while len(contrats) < int(N):
-        cid = len(contrats)
+    while len(contrats) < N:
         x = int(rng.choice(X_VALS))
         m_prime = int(rng.choice(M_PRIME_VALS))
         n = int(rng.choice(N_VALS))
-        m_possibles = [v for v in M_VALS if v <= m_prime + n]
-        m = int(rng.choice(m_possibles))
+        m = int(rng.choice([v for v in M_VALS if v <= m_prime + n]))
         i = float(rng.choice(I_VALS))
         A = float(rng.choice(A_VALS))
-        annee = int(rng.integers(ANNEE_MIN, ANNEE_MAX + 1))
-        gen = annee - x
+        gen = int(rng.integers(ANNEE_MIN, ANNEE_MAX + 1)) - x
 
         # pas deux fois le meme contrat
         if (x, m, m_prime, n, i, A, gen) in deja_tires:
             continue
         deja_tires.add((x, m, m_prime, n, i, A, gen))
 
-        pu = prime_unique(table, x, n, i, A, m_prime, gen)
-        pa = prime_annuelle(table, x, m, n, i, A, m_prime, gen)
+        contrat = {"contract_id": len(contrats), "x": x, "m": m, "m_prime": m_prime, "n": n, "i": i, "A": A, "gen": gen}
+        for t in dates_reserves(m, m_prime, n):
+            reserves.append({**contrat, "t": t, "reserve": reserve(table, x, m, n, i, A, m_prime, gen, t)})
+        contrat["prime_unique"] = prime_unique(table, x, n, i, A, m_prime, gen)
+        contrat["prime_annuelle"] = prime_annuelle(table, x, m, n, i, A, m_prime, gen)
+        contrats.append(contrat)
 
-        contrats.append({
-            "contract_id": cid,
-            "x": x,
-            "m": m,
-            "m_prime": m_prime,
-            "n": n,
-            "i": i,
-            "A": A,
-            "gen": gen,
-            "prime_unique": pu,
-            "prime_annuelle": pa,
-        })
-
-        duree = m_prime + n
-        dates_t = set(_echantillon_dates(duree, nb_points=8))
-        dates_t.update([0, m_prime, min(m, duree), duree])
-        for t in sorted(dates_t):
-            vt = reserve(table, x, m, n, i, A, m_prime, gen, t)
-            reserves_rows.append({
-                "contract_id": cid,
-                "x": x,
-                "m": m,
-                "m_prime": m_prime,
-                "n": n,
-                "i": i,
-                "A": A,
-                "gen": gen,
-                "t": int(t),
-                "reserve": vt,
-            })
-
-    return pd.DataFrame(contrats), pd.DataFrame(reserves_rows)
+    return pd.DataFrame(contrats), pd.DataFrame(reserves)
