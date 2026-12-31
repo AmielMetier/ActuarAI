@@ -434,15 +434,17 @@ Le code généré fonctionnait souvent du premier coup, ce qui rendait les erreu
 
 \subsection{Notre valeur ajoutée}
 
-Les assistants produisaient vite du code qui fonctionnait. Notre travail a surtout consisté à décider ce qu'il fallait garder, à vérifier que les chiffres tenaient et à pouvoir justifier chaque choix.
+Les assistants produisaient vite du code qui fonctionnait. Notre travail a surtout consisté à décider ce qu'il fallait garder, à vérifier que les chiffres tenaient et à pouvoir justifier chaque choix. Nous nous sommes réparti le travail comme pour la présentation du 15 décembre.
 
 \begin{itemize}
-\item \textbf{Amiel Metier} : \acompleter{ce qu'Amiel a fait, vérifié ou décidé.}
-\item \textbf{Tahitoa Senis} : \acompleter{ce que Tahitoa a fait, vérifié ou décidé.}
-\item \textbf{Nicolas Muratore} : \acompleter{ce que Nicolas a fait, vérifié ou décidé.}
-\item \textbf{Lucas Diguet} : a construit avec Claude une seconde version complète du logiciel, indépendante de celle écrite avec Gemini, pour comparer les deux approches. \acompleter{idées de cette version reprises dans la version finale, s'il y en a, par exemple la division par la prime sans mortalité ou la condition $m \le m'+n$.} Il a présenté la préparation des données et les modèles au point d'étape du 15 décembre.
-\item \textbf{Gabriel Ferré} : \acompleter{ce que Gabriel a fait, vérifié ou décidé.}
+\item \textbf{Amiel Metier} a tenu le dépôt GitHub et assemblé la version finale du logiciel. Il a mis en place la compilation automatique des exécutables Windows, Mac et Linux, les a testés et a fixé les versions des bibliothèques après avoir constaté que les estimations de HistGB changeaient légèrement d'une version à l'autre.
+\item \textbf{Tahitoa Senis} s'est occupé de la partie actuarielle : la lecture de TGF05 par génération, les formules de prime unique, de prime annuelle et de réserve, et le contrat d'exemple. Il a contrôlé que la réserve vaut bien zéro à la souscription et à la fin du contrat.
+\item \textbf{Nicolas Muratore} a pris en charge le jeu de données : le tirage des contrats sans doublon, le choix des années de souscription entre 1996 et 2025 pour que TGF05 couvre tous les âges du sujet, et l'analyse du jeu. C'est lui qui a chiffré la taille de la grille et montré qu'avec 200 contrats, les modèles en voient moins de 0,4~\%.
+\item \textbf{Lucas Diguet} a construit avec Claude une seconde version complète du logiciel, indépendante de celle écrite avec Gemini, pour comparer les deux approches. Il a travaillé sur la préparation des données, en particulier la comparaison entre le mode naïf et le mode actuariel, et sur le choix des modèles.
+\item \textbf{Gabriel Ferré} s'est occupé de l'évaluation des modèles : la mesure des scores sur des contrats jamais vus, sur plusieurs tirages, la validation croisée et les courbes d'apprentissage. Il a aussi relevé les limites, comme les primes négatives prédites par certains modèles.
 \end{itemize}
+
+Les choix qui ne viennent pas du sujet ont été discutés et validés ensemble : la condition $m \le m'+n$, la décision de garder les réserves négatives et le modèle conseillé.
 
 
 \section{Conclusion}
